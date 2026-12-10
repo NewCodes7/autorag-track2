@@ -1,0 +1,14 @@
+# 비밀: 제공 Qwen 키는 .env에만 둔다
+.env
+.env.*
+!.env.example
+
+# 의존성
+node_modules/
+
+# 로컬 작업공간: AutoRAG 색인, 중계서버 O 사본·작업공간, egress 로그
+.work/
+.autorag/
+
+*.log
+.DS_Store
