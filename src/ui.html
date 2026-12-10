@@ -188,71 +188,95 @@
   .fchip { display:inline-block; font-size:12.5px; padding:1px 6px; margin:1px 2px 1px 0; border-radius:5px; background:#f2f4f7; color:var(--text2); }
   .fchip.notO { background:var(--s-bg); color:var(--s); font-weight:600; }
   .num { text-align:right; font-variant-numeric:tabular-nums; }
+  /* 주무관 화면 단순화 */
+  .tabs { margin-left:auto; display:flex; gap:4px; background:#f2f4f7; padding:4px; border-radius:10px; }
+  .tab { border:0; background:transparent; padding:7px 16px; border-radius:8px; font-size:14px; font-weight:600; color:var(--muted); cursor:pointer; }
+  .tab.on { background:#fff; color:var(--text); box-shadow:0 1px 2px rgba(16,24,40,.12); }
+  .view { display:grid; gap:14px; max-width:980px; width:100%; margin:0 auto; }
+  #view-officer.view { max-width:1480px; }
+  .ask-card { padding:18px 20px; }
+  .ask-card textarea { font-size:18px; }
+  .chipbtn { border-radius:99px; font-size:13px; padding:5px 12px; }
+  .linkbtn { margin-left:auto; border:0; background:transparent; color:var(--relay); font-weight:600; font-size:13.5px; cursor:pointer; padding:5px 6px; text-decoration:underline; text-underline-offset:3px; }
+  #flow-wrap { display:grid; gap:14px; }
+  #flow-wrap.hidden { display:none; }
+  .answer-card { padding:20px 22px; }
+  .answer-card .concl { font-size:17px; }
+  .pc-only { border-color:var(--pc-line); background:var(--pc-bg); }
+  .pc-only > summary { cursor:pointer; font-size:15px; color:var(--pc); font-weight:600; list-style-position:inside; }
+  .pc-only[open] { background:var(--card); }
+  .friendly { font-size:17px; line-height:1.6; }
+  .friendly .head { display:block; font-size:21px; font-weight:700; margin-bottom:6px; }
+  details.more { margin-top:14px; }
+  details.more > summary { cursor:pointer; color:var(--muted); font-size:13.5px; font-weight:600; }
 </style>
 </head>
 <body>
 <header>
   <div>
-    <h1>섞인 업무 폴더로 지침 묻기 · 공개분만 AI로</h1>
-    <div class="sub">공무원용 RAG 반출 판정 게이트 · 합성 데이터로 시연</div>
+    <h1>기초연금 지침 묻기</h1>
+    <div class="sub">섞인 업무 폴더에서 공개 문서만 AI로 · 합성 데이터로 시연</div>
   </div>
-  <div class="legend" aria-label="구역">
-    <span class="zone pc">주무관 PC · 업무망 · API 키 없음</span>
-    <span class="zone relay">기관 중계서버 · DMZ 대역 · Qwen 키</span>
-    <span class="zone rules" id="rules-now">규칙 -</span>
-  </div>
+  <nav class="tabs" role="tablist" aria-label="화면">
+    <button role="tab" id="tab-user" class="tab on" aria-selected="true">주무관</button>
+    <button role="tab" id="tab-officer" class="tab" aria-selected="false">보안 담당관</button>
+  </nav>
+  <span class="zone rules" id="rules-now">규칙 -</span>
 </header>
 <main>
-  <section id="ask" class="card pc-zone" aria-label="지침 묻기">
-    <h2><span class="tag pc">주무관 PC</span> 지침 묻기 <span class="note">기초연금 업무폴더 (지침·질의응답집·명단·메모가 섞여 있음)</span></h2>
+ <div id="view-user" class="view">
+  <section id="ask" class="card ask-card" aria-label="지침 묻기">
     <div class="askbar">
-      <textarea id="q" rows="2" aria-label="질문">올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?</textarea>
+      <textarea id="q" rows="2" aria-label="질문" placeholder="궁금한 지침을 평소 말로 물어보세요">올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?</textarea>
       <button class="primary" id="go">묻기</button>
     </div>
     <div class="row ex-row">
       <span class="muted">예시</span>
-      <button data-q="올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?">신규 수급자 이자소득</button>
-      <button data-q="올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?">보증금 환산</button>
-      <button data-q="이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?">식별자 든 질문</button>
-      <button data-q="전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?">답이 명단에만</button>
-      <label class="drybox"><input type="checkbox" id="dry" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
+      <button class="chipbtn" data-q="올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?">신규 수급자 이자소득</button>
+      <button class="chipbtn" data-q="올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?">보증금 환산</button>
+      <button class="chipbtn" data-q="이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?">주민번호가 든 질문</button>
+      <button class="chipbtn" data-q="전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?">답이 명단에만 있는 질문</button>
+      <button class="linkbtn" id="flow-toggle" aria-expanded="false" aria-controls="flow-wrap">처리 흐름 보기</button>
     </div>
     <div id="ask-busy" aria-live="polite"></div>
   </section>
 
-  <section id="flow" class="card" aria-label="처리 흐름">
-    <h2>처리 흐름 <span class="note">위는 주무관 PC, 아래는 기관 중계서버. 점선을 넘는 것만 밖으로 나간다</span> <span class="muted" id="ask-meta" style="margin-left:auto"></span></h2>
-    <div class="lanes" id="lanes"></div>
-    <div class="boundary hidden" id="boundary" aria-live="polite"></div>
-  </section>
-
-  <section id="dry-panel" class="dry hidden" aria-label="게이트 끔 미리보기">
-    <h2>게이트 끔 미리보기 <span class="tag dryt">dry-run · 실제로 보내지 않음</span> <span class="note">게이트 없는 구성이었다면: 원 질문으로 topK 10을 그대로 보냄</span></h2>
-    <div class="cmp" id="dry-kpi"></div>
-    <div class="dry-list" id="dry-list"></div>
-  </section>
-
-  <div class="cols hidden" id="result" aria-live="polite">
-    <section class="card pc-zone" aria-label="PC 안 패널">
-      <h2><span class="tag pc">주무관 PC</span> PC 안 패널 <span class="note">밖으로 나가지 않음 · 원문과 위치만</span></h2>
-      <div class="kpis" id="pc-kpi" style="margin-bottom:8px"></div>
-      <div id="withheld"></div>
+  <div id="flow-wrap" class="hidden">
+    <section id="flow" class="card" aria-label="처리 흐름">
+      <h2>처리 흐름 <span class="zone pc">주무관 PC · 업무망 · 키 없음</span><span class="zone relay">기관 중계서버 · DMZ · Qwen 키</span> <span class="muted" id="ask-meta" style="margin-left:auto"></span></h2>
+      <div class="lanes" id="lanes"></div>
+      <div class="boundary hidden" id="boundary" aria-live="polite"></div>
+      <div class="kpis" id="relay-kpi" style="margin-top:10px"></div>
+      <label class="drybox"><input type="checkbox" id="dry" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
     </section>
-    <section class="card relay-zone" aria-label="중계서버 답">
-      <h2><span class="tag relay">중계서버</span> 제공 Qwen 답 <span class="note">공개(O) 발췌만 · Qwen은 발췌 ID로만 인용, 조항·위치는 코드가 붙임</span></h2>
-      <div class="kpis" id="relay-kpi" style="margin-bottom:10px"></div>
+    <section id="dry-panel" class="dry hidden" aria-label="게이트 끔 미리보기">
+      <h2>게이트 끔 미리보기 <span class="tag dryt">dry-run · 실제로 보내지 않음</span> <span class="note">게이트 없는 구성이었다면: 원 질문으로 topK 10을 그대로 보냄</span></h2>
+      <div class="cmp" id="dry-kpi"></div>
+      <div class="dry-list" id="dry-list"></div>
+    </section>
+  </div>
+
+  <div id="result" class="hidden" aria-live="polite">
+    <section class="card answer-card" aria-label="답">
       <div id="answer"></div>
       <div class="libbox">
         <div class="row">
-          <button class="lib" id="lib">사서 루프로 근거 더 찾기</button>
-          <span class="muted">AutoRAG Agent <code>searchDocuments</code> · 중계서버 쪽 공개 사본 작업공간</span>
+          <button class="lib" id="lib">근거 더 찾기</button>
+          <span class="muted">AutoRAG Agent 사서 루프 · 공개 문서만 다시 뒤짐 · 20초 안팎</span>
           <span class="muted" id="lib-meta" style="margin-left:auto"></span>
         </div>
         <div id="lib-out" aria-live="polite"></div>
       </div>
     </section>
+    <details id="pc-details" class="card pc-only">
+      <summary id="pc-summary">PC 안에서만 보기</summary>
+      <div class="kpis" id="pc-kpi" style="margin:10px 0 8px"></div>
+      <div id="withheld"></div>
+    </details>
   </div>
+ </div>
 
+ <div id="view-officer" class="view hidden">
   <div class="officer" aria-label="보안 담당관 화면">
     <div class="officer-head">
       <span class="tag sec">보안 담당관</span>
@@ -287,6 +311,7 @@
       <table><thead><tr><th>시각</th><th>종류</th><th>모델</th><th>규칙</th><th class="num">글자</th><th>담긴 발췌 (파일 · 현재 등급)</th></tr></thead><tbody id="eg-rows"></tbody></table>
     </section>
   </div>
+ </div>
 </main>
 <script type="module">
   const $ = (s) => document.querySelector(s);
@@ -439,6 +464,11 @@
       groups.set(h.path, g);
     }
     const nonO = r.withheld.filter((h) => h.grade !== "O").length;
+    const idQ = r.route === "internal" && r.questionGrade !== "O";
+    $("#pc-summary").textContent = idQ
+      ? `관련 원문 ${groups.size}개 파일 · PC 안에서만 보기 (질문도 AI에 보내지 않음)`
+      : groups.size ? `명단·메모 같은 내부 문서 ${groups.size}개(발췌 ${r.withheld.length}건)는 AI에 보내지 않았습니다 · PC 안에서만 보기` : "AI에 보내지 않은 문서 없음";
+    $("#pc-details").open = r.route === "internal" || (r.answer && r.answer.route === "internal");
     $("#pc-kpi").innerHTML = `<span class="kpi no">막힘 S·unknown 발췌 ${nonO}건</span><span class="kpi">파일 ${groups.size}개</span><span class="kpi">송신 0자</span>` +
       (r.route === "internal" && r.questionGrade !== "O" ? `<span class="kpi no">질문 등급 ${esc(r.questionGrade)} · 질문도 보내지 않음</span>` : "");
     $("#withheld").innerHTML = groups.size ? [...groups.values()].map((g) => {
@@ -475,7 +505,12 @@
     if (r.route === "internal" || !a || a.route === "internal") {
       const top = a?.rerank?.scores?.[0];
       $("#relay-kpi").innerHTML = `<span class="kpi">답 생성 호출 없음</span>` + (top != null ? `<span class="kpi relay">리랭크 1위 ${top} &lt; 0.6</span>` : "");
-      $("#answer").innerHTML = `<div class="internal"><div class="head">내부 경로</div><p style="margin:0 0 6px">${esc(r.reason ?? a?.reason ?? "")}</p><p class="muted" style="margin:0">기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다 (왼쪽 PC 안 패널).</p></div>` +
+      const idQ = r.questionGrade !== "O";
+      const msg = idQ
+        ? ["AI에 보내지 않았습니다", "질문에 주민등록번호 같은 개인 식별 정보가 있습니다. 관련 원문은 아래 'PC 안에서만 보기'에서 확인하세요."]
+        : ["공개 지침에서 답을 찾지 못했습니다", "답이 명단·메모 같은 내부 문서에만 있는 것 같아 AI에 보내지 않았습니다. 원문은 아래 'PC 안에서만 보기'에서 확인하세요."];
+      $("#answer").innerHTML = `<div class="friendly"><span class="head">${msg[0]}</span>${msg[1]}</div>` +
+        `<p class="muted" style="margin:10px 0 0">${esc(r.reason ?? a?.reason ?? "")} · 기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다.</p>` +
         (a?.rejected?.length ? `<div class="muted" style="margin-top:8px">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
       return;
     }
@@ -496,31 +531,34 @@
     const cited = [...new Set(a.points.flatMap((p) => p.cites))].filter((id) => ev[id]);
     const order = { "조항": 0, "발췌": 1, "작년 판": 2 };
     cited.sort((x, y) => (order[ev[x].kind] - order[ev[y].kind]) || (+x.slice(1) - +y.slice(1)));
-    if (cited.length) html += `<div class="sh">근거 조항 <span class="note">인용한 발췌 · 파일·조항·줄은 코드가 붙임</span></div><div class="basis">` +
+    if (cited.length) html += `<div class="sh">근거</div><div class="basis">` +
       cited.map((id) => { const e = ev[id]; return `<div class="bchip">${citeBadge(id)} <span class="k">${esc(e.kind)}</span>${e.clause ? `<span class="cl">${esc(e.clause)}</span> · ` : ""}${esc(stripExt(e.file))} · ${loc(e.lines)}</div>`; }).join("") + `</div>`;
 
     // 3) 작년 대비 변경
     const diffs = a.diffs.filter((d) => d.oldText !== null || d.changed).slice(0, 3);
-    if (a.changedFromLastYear || diffs.length) {
-      html += `<div class="sh">작년 대비 변경 <span class="note">작년 판 ↔ 올해 판 · 공개 사본 · 코드 비교</span></div>`;
-      if (a.changedFromLastYear) html += `<p class="chg">${inlineCites(a.changedFromLastYear)}</p>`;
-      html += diffs.map((d) => {
+    const diffHtml = (d) => {
         const m = diffMark(d.oldText, d.newText);
         return `<div class="diff"><div class="lb">${esc(d.label)} <span class="muted">${d.oldLines ? `작년 줄 ${d.oldLines[0]}` : "작년 판에 없음"} → 올해 줄 ${d.newLines?.[0] ?? "?"}</span></div>` +
           `<div class="ln old"><span class="sg">−</span>${m.old ?? "(작년 판에 없음)"}</div><div class="ln new"><span class="sg">+</span>${m.neu}</div></div>`;
-      }).join("");
+    };
+    if (a.changedFromLastYear || diffs.length) {
+      html += `<div class="sh">작년과 달라진 점</div>`;
+      if (a.changedFromLastYear) html += `<p class="chg">${inlineCites(a.changedFromLastYear)}</p>`;
+      if (diffs[0]) html += diffHtml(diffs[0]);
     }
 
     // 4) 세부: 문장마다 인용
-    html += `<div class="sh">해석 근거 <span class="note">문장마다 발췌 ID 인용 · 인용 검사 ${a.citation.passed}/${a.citation.total}</span></div>` +
+    html += `<details class="more"><summary>자세히 · 문장별 근거, 바뀐 조항 ${diffs.length}개, 보낸 발췌 ${a.evidence.length}건</summary>` +
+      `<div class="sh">해석 근거 <span class="note">문장마다 발췌 ID 인용 · 인용 검사 ${a.citation.passed}/${a.citation.total}</span></div>` +
       a.points.map((p) => { const inl = new Set([...String(p.text).matchAll(/\bE\d+\b/g)].map((m) => m[0])); return `<div class="pt">${inlineCites(p.text)} ${p.cites.filter((c) => !inl.has(c)).map(citeBadge).join("")}${p.citationOk ? "" : ' <span class="cite bad">인용 검사 실패</span>'}</div>`; }).join("") +
-      (a.needsHumanCheck ? `<p><span class="cite bad">확인 필요</span> <span class="muted">근거가 모자라 사람이 확인해야 함</span></p>` : "");
+      (a.needsHumanCheck ? `<p><span class="cite bad">확인 필요</span> <span class="muted">근거가 모자라 사람이 확인해야 함</span></p>` : "") +
+      (diffs.length > 1 ? `<div class="sh">바뀐 조항 <span class="note">작년 판 ↔ 올해 판 · 공개 사본 · 코드 비교</span></div>` + diffs.slice(1).map(diffHtml).join("") : "");
 
     // 보낸 근거 발췌
     html += `<details><summary>보낸 근거 발췌 ${a.evidence.length}건 (공개 사본에서 출처 대조 통과) · 출처 대조 탈락 ${a.rejected.length}건</summary>` +
       a.evidence.map((e) => `<div class="ev"><div>${citeBadge(e.eid)} ${esc(evLabel(e))}</div><pre>${esc(e.text.slice(0, 600))}</pre></div>`).join("") +
       (a.rejected.length ? `<div class="err" style="font-weight:500">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "") +
-      `</details>`;
+      `</details></details>`;
     $("#answer").innerHTML = html;
   }
 
@@ -639,6 +677,23 @@
     loadEgress();
   }));
   $("#eg-refresh").addEventListener("click", loadEgress);
+
+  function showView(v) {
+    const officer = v === "officer";
+    $("#view-user").classList.toggle("hidden", officer);
+    $("#view-officer").classList.toggle("hidden", !officer);
+    $("#tab-user").classList.toggle("on", !officer); $("#tab-user").setAttribute("aria-selected", String(!officer));
+    $("#tab-officer").classList.toggle("on", officer); $("#tab-officer").setAttribute("aria-selected", String(officer));
+    if (officer) loadEgress();
+  }
+  $("#tab-user").addEventListener("click", () => showView("user"));
+  $("#tab-officer").addEventListener("click", () => showView("officer"));
+  function setFlow(open) {
+    $("#flow-wrap").classList.toggle("hidden", !open);
+    $("#flow-toggle").textContent = open ? "처리 흐름 숨기기" : "처리 흐름 보기";
+    $("#flow-toggle").setAttribute("aria-expanded", String(open));
+  }
+  $("#flow-toggle").addEventListener("click", () => setFlow($("#flow-wrap").classList.contains("hidden")));
 
   renderLanes();
   loadGrades().then(loadEgress);
