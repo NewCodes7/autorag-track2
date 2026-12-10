@@ -1,6 +1,7 @@
 // 라우팅 (PC). 질문 식별자 검사 → (O 질문이면) 중계서버에서 검색어 바꾸기 → PC 검색 →
 // S·C·unknown 발췌를 먼저 빼서 PC 패널로 → 요청 등급 = max(질문, 남은 발췌) → O면 중계서버로.
 import { type FileGrade, loadGrades, lookupGrade } from "./grade";
+import { answerLocally } from "./local";
 import { RELAY_URL } from "./paths";
 import { type Grade, type RulesVersion, gradeQuestion } from "./rules";
 import { type SearchHit, searchAll } from "./search";
@@ -63,7 +64,9 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
     step("grade", "done", `발췌 ${naive.length}건 모두 PC 안에서만`);
     E("withheld", { items: naive });
     skip(["source", "rerank", "clause", "answer", "cite"], "안 함 · 외부 호출 없음");
-    return { route: "internal" as const, reason: "질문에 식별자가 있어 외부로 보내지 않습니다", rulesVersion: rv, questionGrade: qg.grade, steps, withheld: naive, candidates: [], dryRun: dryRunOf(naive) };
+    // 내부 경로는 사내 로컬 AI 자리로 (연결 전이면 즉시 unconfigured)
+    const local = await answerLocally(question, naive, signal);
+    return { route: "internal" as const, reason: "질문에 식별자가 있어 외부로 보내지 않습니다", rulesVersion: rv, questionGrade: qg.grade, steps, withheld: naive, candidates: [], dryRun: dryRunOf(naive), local };
   }
 
   // 검색어 바꾸기 (중계서버 → qwen3.8-flash). 실패하면 원 질문만
@@ -97,7 +100,8 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
   const dryRun = dryRunOf(await naiveP);
   if (!candidates.length) {
     skip(["source", "rerank", "clause", "answer", "cite"], "안 함 · 보낼 공개 근거 없음");
-    return { route: "internal" as const, reason: "외부로 보낼 공개 근거가 없습니다. 원문은 PC 패널에서 보세요", rulesVersion: rv, questionGrade: qg.grade, queries, steps, withheld, candidates, dryRun };
+    const local = await answerLocally(question, graded, signal);
+    return { route: "internal" as const, reason: "외부로 보낼 공개 근거가 없습니다. 원문은 PC 패널에서 보세요", rulesVersion: rv, questionGrade: qg.grade, queries, steps, withheld, candidates, dryRun, local };
   }
 
   const t0 = performance.now();
@@ -129,7 +133,9 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
   }
   steps.push({ name: "중계서버", ms: Math.round(performance.now() - t0), detail: `출처 대조 → 리랭크 → 조항 따라가기 → ${answer.model ?? "답"}` });
 
-  return { route: answer.route ?? "external", rulesVersion: rv, questionGrade: qg.grade, queries, steps, withheld, candidates, answer, dryRun };
+  // 중계서버가 내부 경로로 돌려보냈으면 (출처 대조 0건, 리랭크 1위 < 0.6: 답이 S 파일에만) PC 검색 결과 전체로 로컬 AI에 묻는다
+  const local = answer.route === "internal" ? await answerLocally(question, graded, signal) : undefined;
+  return { route: answer.route ?? "external", rulesVersion: rv, questionGrade: qg.grade, queries, steps, withheld, candidates, answer, dryRun, local };
 }
 
 export async function librarian(question: string) {
