@@ -1,5 +1,5 @@
 // 라우팅 (PC). 질문 식별자 검사 → (O 질문이면) 중계서버에서 검색어 바꾸기 → PC 검색 →
-// S·unknown 발췌를 먼저 빼서 PC 패널로 → 요청 등급 = max(질문, 남은 발췌) → O면 중계서버로.
+// S·C·unknown 발췌를 먼저 빼서 PC 패널로 → 요청 등급 = max(질문, 남은 발췌) → O면 중계서버로.
 import { type FileGrade, loadGrades, lookupGrade } from "./grade";
 import { RELAY_URL } from "./paths";
 import { type Grade, type RulesVersion, gradeQuestion } from "./rules";
@@ -68,9 +68,10 @@ export async function ask(question: string) {
   const graded = await withGrades(hits);
   steps.push({ name: "AutoRAG Lite 검색", ms, detail: `검색어 ${1 + queries.length}개, 발췌 ${graded.length}건 (BM25)` });
 
-  const withheld = graded.filter((h) => h.grade === "S" || h.grade === "unknown");
+  // O가 아닌 발췌(S·C·unknown)는 전부 PC 패널로. 보낼 수 있는 건 O뿐이다
+  const withheld = graded.filter((h) => h.grade !== "O");
   const candidates = graded.filter((h) => h.grade === "O");
-  steps.push({ name: "등급 조회", detail: `S·unknown ${withheld.length}건은 PC 패널로, O ${candidates.length}건만 남김` });
+  steps.push({ name: "등급 조회", detail: `S·C·unknown ${withheld.length}건은 PC 패널로, O ${candidates.length}건만 남김` });
   if (!candidates.length) {
     return { route: "internal" as const, reason: "외부로 보낼 공개 근거가 없습니다. 원문은 PC 패널에서 보세요", rulesVersion: rv, questionGrade: qg.grade, queries, steps, withheld, candidates, dryRun };
   }
