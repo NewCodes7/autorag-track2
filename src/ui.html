@@ -144,6 +144,7 @@
   .cite { display:inline-block; font-size:11.5px; font-weight:700; padding:0 6px; margin-left:3px; border-radius:99px; background:var(--relay-bg); color:var(--relay); border:1px solid var(--relay-line); cursor:help; vertical-align:1px; }
   .cite.bad { background:var(--s-bg); color:var(--s); border-color:#fda29b; }
   .chg { font-size:14px; color:var(--text2); margin:0 0 6px; }
+  .qwen-ic { width:15px; height:15px; vertical-align:-2px; margin-right:5px; }
   /* 원문 패널 (근거를 누르면 오른쪽에서) */
   [data-src] { cursor:pointer; }
   .bchip[data-src]:hover, .src[data-src]:hover { border-color:var(--pc); background:var(--pc-bg); }
@@ -997,6 +998,9 @@
     if (status === "stop") return '<span class="x">!</span>';
     return '<span class="k"></span>';
   }
+  // 제공 Qwen API를 부르는 단계 표시 (검색어 바꾸기·리랭크·답 생성, 사서 루프). 건너뛴 단계에는 붙이지 않는다
+  const QWEN_IC = '<img class="qwen-ic" src="/brand/qwen.svg" alt="Qwen" title="제공 Qwen API 호출" width="15" height="15">';
+  const isQwen = (k, s) => s.status !== "skip" && (["rewrite", "rerank", "answer"].includes(k) || s.qwen || /qwen/i.test(s.detail ?? ""));
   function renderSteps(m, root = m.work, map = m.steps, order = STEPS.map((s) => s.key)) {
     const keys = [...order.filter((k) => map.has(k)), ...[...map.keys()].filter((k) => !order.includes(k))];
     const seen = root._seen ?? (root._seen = new Set());
@@ -1006,7 +1010,7 @@
       seen.add(k);
       const st = s.status === "skip" ? "건너뜀" : s.status === "stop" ? "멈춤" : s.status === "run" ? "진행 중" : "완료";
       return `<li class="step ${esc(s.status)}${fresh ? " fresh" : ""}"><span class="si" aria-label="${st}">${stepIcon(s.status)}</span><span class="lane ${esc(s.lane)}">${s.lane === "pc" ? "PC" : "중계서버"}</span>` +
-        `<span><span class="lbl">${esc(s.label)}</span>${s.detail ? `<span class="sd" title="${esc(s.detail)}">${esc(s.detail)}</span>` : ""}</span>` +
+        `<span><span class="lbl">${isQwen(k, s) ? QWEN_IC : ""}${esc(s.label)}</span>${s.detail ? `<span class="sd" title="${esc(s.detail)}">${esc(s.detail)}</span>` : ""}</span>` +
         `<span class="sm">${s.ms != null ? `${fmt(s.ms)}ms` : s.status === "skip" ? "건너뜀" : ""}</span></li>`;
     }).join("");
   }
@@ -1216,7 +1220,7 @@
       const now = performance.now();
       if (lastKey && lines.get(lastKey).status === "run") Object.assign(lines.get(lastKey), { status: "done", ms: Math.round(now - lastT) });
       lastKey = `p${++n}`; lastT = now;
-      lines.set(lastKey, { label, detail, lane: "relay", status });
+      lines.set(lastKey, { label, detail, lane: "relay", status, qwen: true });
       renderSteps(null, work, lines, []);
       bumpL();
     };
