@@ -22,6 +22,8 @@ Bun.serve({
   idleTimeout: 180,
   routes: {
     "/": ui,
+    // 작업 표시의 달리는 리트리버 (JS 문자열 안이라 HTML 번들러가 못 잡는다)
+    "/brand/running.png": () => new Response(Bun.file(`${import.meta.dir}/assets/retriever-running.png`)),
     "/api/grades": {
       GET: async () => json(await loadGrades()),
       POST: async (req) => {

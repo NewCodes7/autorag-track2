@@ -18,6 +18,7 @@
   header { position:sticky; top:0; z-index:5; padding:10px 24px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
   header h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:-0.2px; }
   header .sub { font-size:12.5px; color:var(--muted); }
+  header .logo { width:40px; height:40px; flex:none; margin-right:-4px; }
   .legend { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
   .zone { font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:99px; border:1px solid transparent; white-space:nowrap; }
   .zone.pc { background:var(--pc-bg); color:var(--pc); border-color:var(--pc-line); }
@@ -217,6 +218,7 @@
   .empty { min-height:calc(100vh - 300px); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; text-align:center; }
   .empty h2 { font-size:26px; font-weight:700; letter-spacing:-0.4px; margin:0; display:block; }
   .empty p { margin:0 0 14px; color:var(--muted); font-size:14.5px; }
+  .hero-dog { width:132px; height:132px; margin-bottom:-2px; }
   .ex-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
   .ex-card { text-align:left; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:#fff; display:grid; gap:3px; }
   .ex-card:hover:not(:disabled) { background:#f9fafb; border-color:#d0d5dd; }
@@ -240,6 +242,10 @@
   .work.collapsed .chev { transform:rotate(-45deg); margin-bottom:0; }
   .work.collapsed .steps { display:none; }
   .wicon { width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  /* 작업 중: 리트리버가 서류를 물고 달린다 (녹화에 보이도록 동작 줄이기 예외 없음, 스피너와 같음) */
+  .wicon:has(> .dog-run) { width:34px; }
+  .dog-run { width:34px; height:34px; margin:-9px 0; animation:dogrun .34s ease-in-out infinite alternate; }
+  @keyframes dogrun { from { transform:translateY(1px) rotate(-3deg); } to { transform:translateY(-3px) rotate(3deg); } }
   .ok-ic { width:16px; height:16px; border-radius:50%; background:var(--o); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
   .no-ic { width:16px; height:16px; border-radius:50%; background:var(--s); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
   .spin.sm { width:13px; height:13px; border-width:2px; color:var(--relay); }
@@ -324,6 +330,7 @@
 </head>
 <body>
 <header>
+  <img class="logo" src="./assets/retriever-logo.png" alt="" width="40" height="40">
   <div>
     <h1>기초연금 지침 묻기</h1>
     <div class="sub">섞인 업무 폴더에서 공개 문서만 AI로 · 합성 데이터로 시연</div>
@@ -337,6 +344,7 @@
 <main>
  <div id="view-user" class="view">
   <div id="empty" class="empty">
+    <img class="hero-dog" src="./assets/retriever-logo.png" alt="" width="132" height="132">
     <h2>궁금한 지침을 평소 말로 물어보세요</h2>
     <p>업무 폴더는 PC 안에서 검색하고, 공개 문서 발췌만 기관 중계서버를 거쳐 AI에 보냅니다.</p>
     <div class="ex-grid" id="ex-grid"></div>
@@ -841,7 +849,7 @@
     <article class="msg" aria-label="답">
       <div class="work">
         <button class="work-head" type="button" aria-expanded="true">
-          <span class="wicon"><span class="spin sm"></span></span><span class="wtitle" role="status">작업 중</span><span class="wtime">0.0초</span><span class="chev" aria-hidden="true"></span>
+          <span class="wicon"><img class="dog-run" src="/brand/running.png" alt="" width="34" height="34"></span><span class="wtitle" role="status">작업 중</span><span class="wtime">0.0초</span><span class="chev" aria-hidden="true"></span>
         </button>
         <ol class="steps" aria-label="작업 단계"></ol>
       </div>
@@ -929,7 +937,7 @@
     const t0 = performance.now();
     root.dataset.state = "run";
     root.classList.remove("collapsed");
-    root.querySelector(".wicon").innerHTML = '<span class="spin sm"></span>';
+    root.querySelector(".wicon").innerHTML = '<img class="dog-run" src="/brand/running.png" alt="" width="34" height="34">';
     root.querySelector(".wtitle").textContent = title;
     const tm = root.querySelector(".wtime");
     tm.classList.remove("hidden");
