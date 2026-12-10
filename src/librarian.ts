@@ -38,16 +38,37 @@ async function getAgent(): Promise<AutoRAGAgent> {
   return agent;
 }
 
+type SearchResponse = Awaited<ReturnType<AutoRAGAgent["searchDocuments"]>>;
+const shape = (res: SearchResponse) => ({
+  answer: res.answer,
+  results: res.results.map((r) => ({
+    title: r.title,
+    evidence: r.evidence.map((e) => ({ excerpt: e.excerpt, lineNumber: e.lineNumber, lineEnd: e.lineEnd, section: e.section })),
+  })),
+});
+
 export async function librarianSearch(question: string) {
   const t0 = performance.now();
   const a = await getAgent();
   const res = await a.searchDocuments(question, { routeOverride: "local", topK: 3 });
-  return {
-    ms: Math.round(performance.now() - t0),
-    answer: res.answer,
-    results: res.results.map((r) => ({
-      title: r.title,
-      evidence: r.evidence.map((e) => ({ excerpt: e.excerpt, lineNumber: e.lineNumber, lineEnd: e.lineEnd, section: e.section })),
-    })),
-  };
+  return { ms: Math.round(performance.now() - t0), ...shape(res) };
+}
+
+// 사서 루프를 흘려보낸다: progress(도구 부르기 전 문장) → preliminary(첫 답) → revision(검증 단계의 고침) → final
+export async function librarianStream(question: string, emit: (event: string, data: unknown) => void, signal?: AbortSignal) {
+  const t0 = performance.now();
+  const a = await getAgent();
+  const ms = () => Math.round(performance.now() - t0);
+  const stop = () => a.abort();
+  signal?.addEventListener("abort", stop);
+  try {
+    for await (const ev of a.searchDocumentsStream(question, { routeOverride: "local", topK: 3 })) {
+      if (ev.type === "progress") emit("progress", { text: ev.text, ms: ms() });
+      else if (ev.type === "preliminary") emit("preliminary", { ...shape(ev.response), ms: ms() });
+      else if (ev.type === "revision") emit("revision", { revision: ev.revision, ms: ms() });
+      else if (ev.type === "complete") emit("final", { ...shape(ev.response), ms: ms() });
+    }
+  } finally {
+    signal?.removeEventListener("abort", stop);
+  }
 }

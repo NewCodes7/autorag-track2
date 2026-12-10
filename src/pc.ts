@@ -4,6 +4,7 @@ import ui from "./ui.html";
 import { loadGrades, runGrading } from "./grade";
 import { PC_PORT, RELAY_URL } from "./paths";
 import { ask, librarian, refreshRelay } from "./route";
+import { readSse, sseResponse } from "./sse";
 import type { RulesVersion } from "./rules";
 
 if (process.env.DASHSCOPE_API_KEY) {
@@ -50,6 +51,29 @@ Bun.serve({
       POST: async (req) => {
         const { question } = (await req.json()) as { question: string };
         try { return json(await ask(question)); } catch (e) { return fail(e); }
+      },
+    },
+    // 스트리밍 판: 처리 단계·근거·답 글자를 SSE로 흘려보낸다 (화면의 작업 표시)
+    "/api/ask/stream": {
+      POST: async (req) => {
+        const { question } = (await req.json()) as { question: string };
+        return sseResponse(async (emit, signal) => emit("final", await ask(question, emit, signal)), req.signal);
+      },
+    },
+    "/api/librarian/stream": {
+      POST: async (req) => {
+        const { question } = (await req.json()) as { question: string };
+        return sseResponse(async (emit, signal) => {
+          const rulesVersion = (await loadGrades())?.rulesVersion ?? "v1";
+          const res = await fetch(`${RELAY_URL}/librarian/stream`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ question, rulesVersion }),
+            signal: AbortSignal.any([signal, AbortSignal.timeout(180_000)]),
+          });
+          if (!res.ok) throw new Error(((await res.json().catch(() => ({}))) as { error?: string }).error ?? `relay ${res.status}`);
+          await readSse(res, (event, data) => emit(event, data));
+        }, req.signal);
       },
     },
     "/api/librarian": {

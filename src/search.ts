@@ -6,6 +6,14 @@ import { PC_LITE_CONFIG, relPath } from "./paths";
 
 const lite = createAutoRAGLite({ flags: { config: PC_LITE_CONFIG } });
 
+// Lite 인스턴스 하나를 같이 쓰므로 검색은 한 번에 하나씩 (게이트 끔 미리보기 검색이 검색어 바꾸기와 겹쳐 돌 때)
+let chain: Promise<unknown> = Promise.resolve();
+function serial<T>(fn: () => Promise<T>): Promise<T> {
+  const p = chain.then(fn, fn);
+  chain = p.catch(() => {});
+  return p;
+}
+
 export interface SearchHit {
   id: string;
   source: string; // 원본 절대 경로
@@ -24,10 +32,15 @@ function stripHeader(content: string): string {
 }
 
 export async function searchAll(queries: string[], topK = 10): Promise<{ hits: SearchHit[]; ms: number }> {
-  const t0 = performance.now();
+  let ms = 0;
   const merged = new Map<string, SearchHit>();
   for (const [qi, q] of queries.entries()) {
-    const r = await lite.retrieve(q, { topK });
+    const r = await serial(async () => {
+      const t0 = performance.now();
+      const out = await lite.retrieve(q, { topK });
+      ms += performance.now() - t0;
+      return out;
+    });
     for (const x of r.results) {
       const m = x.metadata as Record<string, any>;
       const key = `${x.source}:${m.lineNumber}`;
@@ -51,5 +64,5 @@ export async function searchAll(queries: string[], topK = 10): Promise<{ hits: S
     }
   }
   const hits = [...merged.values()].sort((a, b) => b.score - a.score);
-  return { hits, ms: Math.round(performance.now() - t0) };
+  return { hits, ms: Math.round(ms) };
 }

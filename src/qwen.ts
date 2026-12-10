@@ -26,12 +26,16 @@ interface ChatJsonArgs {
   schema: Record<string, unknown>;
   rulesVersion: string;
   excerpts?: EgressExcerpt[];
+  /** 주면 스트리밍으로 받고, 지금까지 받은 본문 전체를 넘긴다 */
+  onDelta?: (contentSoFar: string) => void;
+  signal?: AbortSignal;
 }
 
-export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: number; egressId: string; model: string }> {
+export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: number; egressId: string; chars: number; model: string; ttftMs?: number }> {
   const body = {
     model: a.model,
     enable_thinking: false,
+    ...(a.onDelta ? { stream: true } : {}),
     temperature: 0.2,
     messages: [
       { role: "system", content: a.system },
@@ -53,9 +57,34 @@ export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: numbe
     method: "POST",
     headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60_000),
+    signal: a.signal ? AbortSignal.any([a.signal, AbortSignal.timeout(60_000)]) : AbortSignal.timeout(60_000),
   });
   if (!res.ok) throw new Error(`Qwen ${a.model} ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (a.onDelta) {
+    // OpenAI 호환 스트림: data: {choices:[{delta:{content}}]} … data: [DONE]
+    const reader = res.body!.getReader();
+    const dec = new TextDecoder();
+    let buf = "", content = "", ttft: number | undefined;
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i: number;
+      while ((i = buf.indexOf("\n")) >= 0) {
+        const line = buf.slice(0, i).trim();
+        buf = buf.slice(i + 1);
+        if (!line.startsWith("data:")) continue;
+        const d = line.slice(5).trim();
+        if (d === "[DONE]") continue;
+        const c = (JSON.parse(d) as { choices?: { delta?: { content?: string } }[] }).choices?.[0]?.delta?.content;
+        if (!c) continue;
+        ttft ??= Math.round(performance.now() - t0);
+        content += c;
+        a.onDelta(content);
+      }
+    }
+    return { data: JSON.parse(content) as T, ms: Math.round(performance.now() - t0), egressId: rec.id, chars: rec.chars, model: a.model, ttftMs: ttft };
+  }
   const j = (await res.json()) as { choices: { message: { content: string } }[] };
   return { data: JSON.parse(j.choices[0]!.message.content) as T, ms: Math.round(performance.now() - t0), egressId: rec.id, chars: rec.chars, model: a.model };
 }

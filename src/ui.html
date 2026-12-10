@@ -209,6 +209,107 @@
   .friendly .head { display:block; font-size:21px; font-weight:700; margin-bottom:6px; }
   details.more { margin-top:14px; }
   details.more > summary { cursor:pointer; color:var(--muted); font-size:13.5px; font-weight:600; }
+
+  /* ---------- 채팅 화면 ---------- */
+  body { background:#fff; }
+  main { padding:14px 24px 0; }
+  #view-user.view { max-width:820px; padding-bottom:210px; gap:0; }
+  .empty { min-height:calc(100vh - 300px); display:flex; flex-direction:column; justify-content:center; align-items:center; gap:10px; text-align:center; }
+  .empty h2 { font-size:26px; font-weight:700; letter-spacing:-0.4px; margin:0; display:block; }
+  .empty p { margin:0 0 14px; color:var(--muted); font-size:14.5px; }
+  .ex-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; }
+  .ex-card { text-align:left; padding:12px 14px; border-radius:12px; border:1px solid var(--line); background:#fff; display:grid; gap:3px; }
+  .ex-card:hover:not(:disabled) { background:#f9fafb; border-color:#d0d5dd; }
+  .ex-card b { font-size:14px; color:var(--text); }
+  .ex-card span { font-size:13px; color:var(--muted); line-height:1.4; }
+  .turn { display:grid; gap:14px; padding:18px 0 8px; }
+  .turn + .turn { border-top:1px solid #f2f4f7; }
+  .turn-user { display:flex; justify-content:flex-end; }
+  .bubble { max-width:78%; background:#f2f4f7; border-radius:18px 18px 4px 18px; padding:10px 16px; font-size:16px; line-height:1.5; white-space:pre-wrap; word-break:keep-all; overflow-wrap:anywhere; }
+  .msg { display:grid; gap:12px; min-width:0; }
+  .msg .body { font-size:16px; line-height:1.6; min-height:4px; }
+  .msg .body:empty { display:none; }
+
+  /* 작업 표시 */
+  .work { border:1px solid var(--line); border-radius:12px; background:#fafbfc; }
+  .work-head { width:100%; display:flex; align-items:center; gap:8px; border:0; background:transparent; padding:8px 12px; font-size:13.5px; color:var(--text2); text-align:left; border-radius:12px; }
+  .work-head:hover:not(:disabled) { background:#f2f4f7; }
+  .wtitle { font-weight:600; min-width:0; }
+  .wtime { margin-left:auto; font-variant-numeric:tabular-nums; color:var(--muted); font-size:12.5px; white-space:nowrap; }
+  .chev { width:8px; height:8px; border-right:1.5px solid #667085; border-bottom:1.5px solid #667085; transform:rotate(45deg); margin:0 4px 3px 6px; transition:transform .15s; flex:none; }
+  .work.collapsed .chev { transform:rotate(-45deg); margin-bottom:0; }
+  .work.collapsed .steps { display:none; }
+  .wicon { width:16px; height:16px; display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .ok-ic { width:16px; height:16px; border-radius:50%; background:var(--o); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .no-ic { width:16px; height:16px; border-radius:50%; background:var(--s); color:#fff; font-size:10.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .spin.sm { width:13px; height:13px; border-width:2px; color:var(--relay); }
+  .steps { list-style:none; margin:0; padding:2px 12px 10px 14px; border-top:1px solid var(--line); }
+  .step { display:grid; grid-template-columns:16px 52px minmax(0, 1fr) auto; gap:8px; align-items:start; padding:5px 0 3px; font-size:13.5px; }
+  .step.fresh { animation:fadein .18s ease-out; }
+  .step .si { padding-top:2px; display:flex; justify-content:center; }
+  .step .si .d { width:14px; height:14px; border-radius:50%; background:var(--o-bg); color:var(--o); font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .step .si .x { width:14px; height:14px; border-radius:50%; background:var(--s); color:#fff; font-size:9.5px; font-weight:800; display:inline-flex; align-items:center; justify-content:center; }
+  .step .si .k { width:10px; height:2px; background:#98a2b3; margin-top:6px; }
+  .lane { font-size:11px; font-weight:700; padding:1px 0; border-radius:4px; text-align:center; white-space:nowrap; margin-top:1px; }
+  .lane.pc { background:var(--pc-bg); color:var(--pc); border:1px solid var(--pc-line); }
+  .lane.relay { background:var(--relay-bg); color:var(--relay); border:1px solid var(--relay-line); }
+  .step .lbl { font-weight:600; color:var(--text); }
+  .step .sd { display:block; color:var(--muted); font-size:12.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .step .sm { font-variant-numeric:tabular-nums; color:var(--muted); font-size:12px; white-space:nowrap; padding-top:2px; }
+  .step.skip { opacity:.5; }
+  .step.stop .lbl { color:var(--s); }
+  .step.run .lbl { color:var(--text2); }
+  @keyframes fadein { from { opacity:0; transform:translateY(-2px); } }
+
+  /* 근거 먼저 */
+  .srcs .sh { margin:0 0 6px; }
+  .src-row { display:flex; gap:6px; flex-wrap:wrap; }
+  .src { font-size:12.5px; border:1px solid var(--relay-line); border-radius:8px; padding:4px 9px; background:#fafaff; max-width:300px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; animation:fadein .2s ease-out; }
+  .src b { color:var(--relay); margin-right:3px; }
+
+  /* 타이핑 */
+  .cursor { display:inline-block; width:8px; height:1.05em; background:var(--text); vertical-align:-2px; margin-left:2px; border-radius:1px; animation:blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+
+  /* 메시지 도구 */
+  .actions { display:flex; gap:2px; align-items:center; flex-wrap:wrap; margin-top:-2px; }
+  .act { border:0; background:transparent; color:var(--text2); font-size:13px; padding:5px 9px; border-radius:7px; display:inline-flex; gap:5px; align-items:center; }
+  .act:hover:not(:disabled) { background:#f2f4f7; }
+  .act[aria-expanded="true"] { background:var(--relay-bg); color:var(--relay); }
+  .act svg { width:15px; height:15px; flex:none; }
+  .act-note { font-size:12.5px; color:var(--muted); margin-left:6px; }
+  .related { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .related:empty { display:none; }
+  .related .muted { margin-right:2px; }
+  .chipbtn { background:#fff; }
+  .msg .pc-only { border:1px solid var(--pc-line); border-radius:12px; padding:10px 14px; margin:0; }
+  .msg .internal-note { margin:10px 0 0; }
+  .stopped { color:var(--muted); font-size:14.5px; }
+  main { overflow-x:clip; }
+  .flowbox { --w:min(1280px, calc(100vw - 80px)); width:var(--w); margin-left:calc((100% - var(--w)) / 2); display:grid; gap:12px; }
+  .src.more-src { cursor:pointer; color:var(--relay); font-weight:600; background:#fff; }
+  .flowbox .drybox { display:inline-flex; margin-top:10px; }
+  .st.run { border-color:#98a2b3; animation:pulse 1.2s ease-in-out infinite; }
+  .lib { display:grid; gap:10px; }
+  .libout del { background:#fecdca; text-decoration:line-through; text-decoration-color:#b42318; border-radius:3px; }
+  .libout ins { background:#a6f4c5; text-decoration:none; border-radius:3px; }
+  .rtag { display:inline-block; font-size:11.5px; font-weight:700; padding:1px 7px; border-radius:99px; background:var(--amber-bg); color:#93370d; border:1px solid #fedf89; }
+  .rtag.ok { background:var(--o-bg); color:var(--o); border-color:#abefc6; }
+
+  /* 입력창 (아래 고정) */
+  .composer-wrap { position:fixed; left:0; right:0; bottom:0; z-index:6; padding:18px 24px 12px; background:linear-gradient(to bottom, rgba(255,255,255,0), #fff 34%); }
+  .composer { max-width:820px; margin:0 auto; display:flex; align-items:flex-end; gap:8px; background:#fff; border:1px solid #d0d5dd; border-radius:18px; padding:10px 10px 10px 16px; box-shadow:0 4px 18px rgba(16,24,40,.08); }
+  .composer:focus-within { border-color:#98a2b3; box-shadow:0 4px 22px rgba(16,24,40,.12); }
+  .composer textarea { flex:1; border:0; padding:6px 0; resize:none; font-size:16px; line-height:1.5; max-height:200px; background:transparent; outline:none; }
+  .composer textarea:focus-visible { outline:none; }
+  .send { width:38px; height:38px; border-radius:50%; padding:0; display:inline-flex; align-items:center; justify-content:center; background:var(--text); border-color:var(--text); color:#fff; flex:none; }
+  .send:hover:not(:disabled) { background:#000; }
+  .send:disabled { background:#d0d5dd; border-color:#d0d5dd; opacity:1; }
+  .send svg { width:18px; height:18px; }
+  .composer-note { max-width:820px; margin:6px auto 0; text-align:center; font-size:12px; color:var(--muted); }
+  .tobottom { position:fixed; left:50%; transform:translateX(-50%); bottom:118px; z-index:7; border-radius:99px; padding:6px 14px; font-size:13px; font-weight:600; box-shadow:0 2px 10px rgba(16,24,40,.14); background:#fff; }
+  .officer-on .composer-wrap, .officer-on .tobottom { display:none; }
+  .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 </style>
 </head>
 <body>
@@ -225,55 +326,12 @@
 </header>
 <main>
  <div id="view-user" class="view">
-  <section id="ask" class="card ask-card" aria-label="지침 묻기">
-    <div class="askbar">
-      <textarea id="q" rows="2" aria-label="질문" placeholder="궁금한 지침을 평소 말로 물어보세요">올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?</textarea>
-      <button class="primary" id="go">묻기</button>
-    </div>
-    <div class="row ex-row">
-      <span class="muted">예시</span>
-      <button class="chipbtn" data-q="올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?">신규 수급자 이자소득</button>
-      <button class="chipbtn" data-q="올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?">보증금 환산</button>
-      <button class="chipbtn" data-q="이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?">주민번호가 든 질문</button>
-      <button class="chipbtn" data-q="전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?">답이 명단에만 있는 질문</button>
-      <button class="linkbtn" id="flow-toggle" aria-expanded="false" aria-controls="flow-wrap">처리 흐름 보기</button>
-    </div>
-    <div id="ask-busy" aria-live="polite"></div>
-  </section>
-
-  <div id="flow-wrap" class="hidden">
-    <section id="flow" class="card" aria-label="처리 흐름">
-      <h2>처리 흐름 <span class="zone pc">주무관 PC · 업무망 · 키 없음</span><span class="zone relay">기관 중계서버 · DMZ · Qwen 키</span> <span class="muted" id="ask-meta" style="margin-left:auto"></span></h2>
-      <div class="lanes" id="lanes"></div>
-      <div class="boundary hidden" id="boundary" aria-live="polite"></div>
-      <div class="kpis" id="relay-kpi" style="margin-top:10px"></div>
-      <label class="drybox"><input type="checkbox" id="dry" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
-    </section>
-    <section id="dry-panel" class="dry hidden" aria-label="게이트 끔 미리보기">
-      <h2>게이트 끔 미리보기 <span class="tag dryt">dry-run · 실제로 보내지 않음</span> <span class="note">게이트 없는 구성이었다면: 원 질문으로 topK 10을 그대로 보냄</span></h2>
-      <div class="cmp" id="dry-kpi"></div>
-      <div class="dry-list" id="dry-list"></div>
-    </section>
+  <div id="empty" class="empty">
+    <h2>궁금한 지침을 평소 말로 물어보세요</h2>
+    <p>업무 폴더는 PC 안에서 검색하고, 공개 문서 발췌만 기관 중계서버를 거쳐 AI에 보냅니다.</p>
+    <div class="ex-grid" id="ex-grid"></div>
   </div>
-
-  <div id="result" class="hidden" aria-live="polite">
-    <section class="card answer-card" aria-label="답">
-      <div id="answer"></div>
-      <div class="libbox">
-        <div class="row">
-          <button class="lib" id="lib">근거 더 찾기</button>
-          <span class="muted">AutoRAG Agent 사서 루프 · 공개 문서만 다시 뒤짐 · 20초 안팎</span>
-          <span class="muted" id="lib-meta" style="margin-left:auto"></span>
-        </div>
-        <div id="lib-out" aria-live="polite"></div>
-      </div>
-    </section>
-    <details id="pc-details" class="card pc-only">
-      <summary id="pc-summary">PC 안에서만 보기</summary>
-      <div class="kpis" id="pc-kpi" style="margin:10px 0 8px"></div>
-      <div id="withheld"></div>
-    </details>
-  </div>
+  <div id="thread" role="log" aria-label="대화"></div>
  </div>
 
  <div id="view-officer" class="view hidden">
@@ -313,6 +371,17 @@
   </div>
  </div>
 </main>
+
+<button class="tobottom hidden" id="tobottom" type="button">아래로</button>
+<div class="composer-wrap" id="composer-wrap">
+  <form class="composer" id="composer">
+    <label for="q" class="sr-only">질문</label>
+    <textarea id="q" rows="1" placeholder="궁금한 지침을 평소 말로 물어보세요" enterkeyhint="send"></textarea>
+    <button class="send" id="send" type="submit" aria-label="보내기" disabled></button>
+  </form>
+  <div class="composer-note">PC 안에서 검색 · 공개(O) 발췌만 중계서버를 거쳐 Qwen으로 · 합성 데이터로 시연 · Enter 보내기, Shift+Enter 줄바꿈</div>
+</div>
+
 <script type="module">
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -322,14 +391,17 @@
   const fmt = (n) => Number(n ?? 0).toLocaleString("ko-KR");
   const KIND = { rewrite: "검색어 바꾸기", rerank: "리랭크", answer: "답 생성", librarian: "사서 루프" };
   const stripExt = (f) => String(f ?? "").replace(/\.(hwpx?|xlsx|pdf|md)$/, "");
-  const post = async (url, body) => {
+  const post = async (url, body, signal) => {
     try {
-      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), signal });
       const text = await res.text();
       try { return JSON.parse(text); } catch { return { error: `${res.status} ${text.slice(0, 160)}` }; }
-    } catch (e) { return { error: `서버에 연결할 수 없습니다 (${e.message})` }; }
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      return { error: `서버에 연결할 수 없습니다 (${e.message})` };
+    }
   };
-  // 오래 걸리는 요청 동안 경과 시간을 보여 준다
+  // 오래 걸리는 요청 동안 경과 시간을 보여 준다 (담당관 화면)
   function busy(el, text, cls = "") {
     const t0 = performance.now();
     el.innerHTML = `<div class="busy ${cls}" role="status"><span class="spin"></span><span>${text} <b class="t">0.0초</b></span></div>`;
@@ -349,9 +421,49 @@
 
   let grades = null;      // 현재 등급표
   let previous = null;    // 재판정 직전 등급표
-  let lastAskT0 = 0;      // 이번 질문 시작 시각 (반출 기록에서 이번 요청분을 고르는 데 씀)
+  let lastAskT0 = 0;      // 마지막 질문 시작 시각 (반출 기록에서 이번 요청분을 고르는 데 씀)
   let lastJustify = null; // 마지막 소급 소명 보고서
   const gradeOfFile = (file) => grades?.files?.find((f) => f.path.split("/").pop() === file)?.grade ?? "unknown";
+
+  // ---------- SSE (POST 응답을 fetch 스트림으로 읽음) ----------
+  async function sse(url, body, signal, on) {
+    const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json", accept: "text/event-stream" }, body: JSON.stringify(body), signal });
+    const ct = res.headers.get("content-type") ?? "";
+    if (!ct.includes("text/event-stream")) {
+      const text = await res.text().catch(() => "");
+      const e = new Error(`${res.status} ${text.slice(0, 160)}`);
+      e.fallback = res.status === 404 || res.status === 405; // 스트림 엔드포인트가 없으면 기존 엔드포인트로
+      throw e;
+    }
+    const reader = res.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    try {
+      for (;;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf = (buf + dec.decode(value, { stream: true })).replace(/\r\n/g, "\n");
+        let i;
+        while ((i = buf.indexOf("\n\n")) >= 0) {
+          const block = buf.slice(0, i);
+          buf = buf.slice(i + 2);
+          let ev = "message";
+          const data = [];
+          for (const line of block.split("\n")) {
+            if (line.startsWith(":")) continue;
+            if (line.startsWith("event:")) ev = line.slice(6).trim();
+            else if (line.startsWith("data:")) data.push(line.slice(5).replace(/^ /, ""));
+          }
+          if (!data.length) continue;
+          let d;
+          try { d = JSON.parse(data.join("\n")); } catch { d = data.join("\n"); }
+          on(ev, d);
+        }
+      }
+    } finally {
+      reader.cancel().catch(() => {});
+    }
+  }
 
   // ---------- 처리 흐름 (PC 줄 / 중계서버 줄) ----------
   const STEPS = [
@@ -365,7 +477,7 @@
     { key: "answer",  lane: "relay", name: "답 생성" },
     { key: "cite",    lane: "relay", name: "인용 검사" },
   ];
-  function renderLanes(state = {}) {
+  function renderLanes(el, state = {}) {
     const cells = STEPS.map((s, i) => {
       const st = state[s.key] ?? { cls: "idle", dt: s.lane === "pc" ? "PC 안 · 모델 없음" : "중계서버" };
       return `<div class="st ${s.lane} ${st.cls}" style="grid-column:${i + 2}; grid-row:${s.lane === "pc" ? 1 : 3}" title="${esc(st.title ?? st.dt ?? "")}">
@@ -375,7 +487,7 @@
         ${st.ms != null ? `<div class="ms">${fmt(st.ms)}ms</div>` : ""}
       </div>`;
     }).join("");
-    $("#lanes").innerHTML = `
+    el.innerHTML = `
       <div class="lane-bg pc"></div><div class="lane-bg relay"></div>
       <div class="lane-label pc">주무관 PC<small>업무망 · 키 없음</small></div>
       <div class="edge"><span>반출 경계 · 공개(O) 발췌와 질문만 건넘</span></div>
@@ -422,7 +534,7 @@
       return Array.isArray(rows) ? rows.filter((x) => Date.parse(x.t) >= t0) : null;
     } catch { return null; }
   }
-  function renderBoundary(r, sent) {
+  function renderBoundary(el, r, sent) {
     const files = new Set(r.withheld.map((h) => h.path));
     const nonO = r.withheld.filter((h) => h.grade !== "O").length;
     const kept = r.route === "internal" && r.questionGrade !== "O"
@@ -439,39 +551,43 @@
       out = `<b>나감</b> <span class="big">${sent.length}</span>회 · <span class="big">${fmt(total)}</span>자 · ${per}` +
         (sentFiles.length ? ` · 담긴 파일 ${sentFiles.length}개 ${bad.length ? `<b style="color:var(--s)">O 아님 ${bad.length}</b>` : "모두 O"}` : "");
     }
-    $("#boundary").innerHTML = `<div class="kept">${kept}</div><div class="gate">반출 경계</div><div class="sent">${out}</div>`;
-    $("#boundary").classList.remove("hidden");
+    el.innerHTML = `<div class="kept">${kept}</div><div class="gate">반출 경계</div><div class="sent">${out}</div>`;
+    el.classList.remove("hidden");
   }
 
   // ---------- 게이트 끔 미리보기 ----------
-  function renderDry(d, sent) {
+  function renderDry(m, d, sent) {
+    if (!d) return;
     const sentNonO = sent ? sent.flatMap((x) => (x.excerpts ?? []).map((e) => e.file)).filter((f) => gradeOfFile(f) !== "O").length : null;
-    $("#dry-kpi").innerHTML =
+    m.q(".dry-kpi").innerHTML =
       `<div class="off"><b>게이트 끔 (dry-run)</b> · 입력 ${fmt(d.inputChars)}자 → 송신 예정 <b>${fmt(d.payloadChars)}자</b> · S·unknown 발췌 <b>${d.closedCount}건</b> / ${d.excerpts.length}건</div>` +
       (sentNonO != null ? `<div class="on"><b>게이트 켬 (실제)</b> · 나간 S·unknown 발췌 <b>${sentNonO}건</b></div>` : "");
-    $("#dry-list").innerHTML = d.excerpts.map((e, i) => {
+    m.q(".dry-list").innerHTML = d.excerpts.map((e, i) => {
       const leak = e.grade !== "O";
       return `<div class="dr ${leak ? "leak" : ""}"><div class="h"><span class="muted">${i + 1}</span> ${badge(e.grade)} <span class="p" title="${esc(e.path)}">${esc(e.path)}</span> <span class="muted" style="white-space:nowrap">${loc(e.lines)} · ${fmt(e.chars)}자</span>${leak ? '<span class="warn">딸려 갈 뻔함</span>' : ""}</div>${leak ? `<div class="snip">${mark(snippet(e.text, 140))}</div>` : ""}</div>`;
     }).join("");
   }
 
   // ---------- PC 안 패널 ----------
-  function renderWithheld(r) {
+  function renderWithheld(m, r) {
     const groups = new Map();
-    for (const h of r.withheld) {
+    for (const h of r.withheld ?? []) {
       const g = groups.get(h.path) ?? { path: h.path, grade: h.grade, reasons: h.reasons ?? [], items: [] };
       g.items.push(h);
       groups.set(h.path, g);
     }
-    const nonO = r.withheld.filter((h) => h.grade !== "O").length;
+    const withheld = r.withheld ?? [];
+    const nonO = withheld.filter((h) => h.grade !== "O").length;
     const idQ = r.route === "internal" && r.questionGrade !== "O";
-    $("#pc-summary").textContent = idQ
+    const box = m.q(".pc-only");
+    box.classList.toggle("hidden", !groups.size && !idQ);
+    m.q(".pc-summary").textContent = idQ
       ? `관련 원문 ${groups.size}개 파일 · PC 안에서만 보기 (질문도 AI에 보내지 않음)`
-      : groups.size ? `명단·메모 같은 내부 문서 ${groups.size}개(발췌 ${r.withheld.length}건)는 AI에 보내지 않았습니다 · PC 안에서만 보기` : "AI에 보내지 않은 문서 없음";
-    $("#pc-details").open = r.route === "internal" || (r.answer && r.answer.route === "internal");
-    $("#pc-kpi").innerHTML = `<span class="kpi no">막힘 S·unknown 발췌 ${nonO}건</span><span class="kpi">파일 ${groups.size}개</span><span class="kpi">송신 0자</span>` +
-      (r.route === "internal" && r.questionGrade !== "O" ? `<span class="kpi no">질문 등급 ${esc(r.questionGrade)} · 질문도 보내지 않음</span>` : "");
-    $("#withheld").innerHTML = groups.size ? [...groups.values()].map((g) => {
+      : groups.size ? `명단·메모 같은 내부 문서 ${groups.size}개(발췌 ${withheld.length}건)는 AI에 보내지 않았습니다 · PC 안에서만 보기` : "AI에 보내지 않은 문서 없음";
+    if (r.final) box.open = r.route === "internal" || (r.answer && r.answer.route === "internal");
+    m.q(".pc-kpi").innerHTML = `<span class="kpi no">막힘 S·unknown 발췌 ${nonO}건</span><span class="kpi">파일 ${groups.size}개</span><span class="kpi">송신 0자</span>` +
+      (idQ ? `<span class="kpi no">질문 등급 ${esc(r.questionGrade)} · 질문도 보내지 않음</span>` : "");
+    m.q(".withheld").innerHTML = groups.size ? [...groups.values()].map((g) => {
       const why = g.reasons.filter((x) => x.grade === g.grade).slice(0, 2).map((x) => `<code>${esc(x.ruleId)}</code> ${esc(x.basis)}`).join(" · ");
       return `<div class="fg ${esc(g.grade)}">
         <div class="h">${g.grade === "O" ? '<span class="tag hold">보내지 않음</span>' : '<span class="tag block">막힘</span>'} ${badge(g.grade)} <span class="p">${esc(g.path)}</span></div>
@@ -497,20 +613,29 @@
     };
     return { old: part(a, "del"), neu: part(b, "ins") };
   }
+  // 결론 첫 문장을 크게 (타이핑 중과 완성본이 같은 모양이 되게)
+  function conclHtml(c, inl) {
+    c = String(c ?? "");
+    const cut = c.search(/[.!?](\s|$)/);
+    const head = cut > 0 && cut < 60 ? c.slice(0, cut + 1) : "";
+    const rest = head ? c.slice(cut + 1).trim() : c;
+    return `${head ? `<span class="head">${esc(head)}</span>` : ""}${inl(rest)}`;
+  }
 
-  function renderAnswer(r) {
-    $("#result").classList.remove("hidden");
-    renderWithheld(r);
+  function renderAnswer(m, r) {
+    renderWithheld(m, r);
+    const el = m.body;
     const a = r.answer;
     if (r.route === "internal" || !a || a.route === "internal") {
       const top = a?.rerank?.scores?.[0];
-      $("#relay-kpi").innerHTML = `<span class="kpi">답 생성 호출 없음</span>` + (top != null ? `<span class="kpi relay">리랭크 1위 ${top} &lt; 0.6</span>` : "");
+      m.q(".relay-kpi").innerHTML = `<span class="kpi">답 생성 호출 없음</span>` + (top != null ? `<span class="kpi relay">리랭크 1위 ${top} &lt; 0.6</span>` : "");
       const idQ = r.questionGrade !== "O";
       const msg = idQ
         ? ["AI에 보내지 않았습니다", "질문에 주민등록번호 같은 개인 식별 정보가 있습니다. 관련 원문은 아래 'PC 안에서만 보기'에서 확인하세요."]
         : ["공개 지침에서 답을 찾지 못했습니다", "답이 명단·메모 같은 내부 문서에만 있는 것 같아 AI에 보내지 않았습니다. 원문은 아래 'PC 안에서만 보기'에서 확인하세요."];
-      $("#answer").innerHTML = `<div class="friendly"><span class="head">${msg[0]}</span>${msg[1]}</div>` +
-        `<p class="muted" style="margin:10px 0 0">${esc(r.reason ?? a?.reason ?? "")} · 기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다.</p>` +
+      m.copyText = `${msg[0]}\n${msg[1]}`;
+      el.innerHTML = `<div class="friendly"><span class="head">${msg[0]}</span>${msg[1]}</div>` +
+        `<p class="muted internal-note">${esc(r.reason ?? a?.reason ?? "")} · 기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다.</p>` +
         (a?.rejected?.length ? `<div class="muted" style="margin-top:8px">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
       return;
     }
@@ -518,14 +643,10 @@
     const evLabel = (e) => `${e.kind} · ${e.file}${e.clause ? ` · ${e.clause}` : ""} · ${loc(e.lines)}`;
     const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`;
     const inlineCites = (t) => esc(t).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
-    $("#relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">보낸 글자 ${fmt(a.sentChars)}자 (지시문 포함)</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
+    m.q(".relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">보낸 글자 ${fmt(a.sentChars)}자 (지시문 포함)</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
 
     // 1) 결론
-    const c = String(a.conclusion ?? "");
-    const cut = c.search(/[.!?](\s|$)/);
-    const head = cut > 0 && cut < 60 ? c.slice(0, cut + 1) : "";
-    const rest = head ? c.slice(cut + 1).trim() : c;
-    let html = `<div class="concl">${head ? `<span class="head">${esc(head)}</span>` : ""}${inlineCites(rest)}</div>`;
+    let html = `<div class="concl">${conclHtml(a.conclusion, inlineCites)}</div>`;
 
     // 2) 근거 조항 (문장에서 인용한 발췌 ID → 파일·조항·줄은 코드가 붙임)
     const cited = [...new Set(a.points.flatMap((p) => p.cites))].filter((id) => ev[id]);
@@ -537,9 +658,9 @@
     // 3) 작년 대비 변경
     const diffs = a.diffs.filter((d) => d.oldText !== null || d.changed).slice(0, 3);
     const diffHtml = (d) => {
-        const m = diffMark(d.oldText, d.newText);
+        const mm = diffMark(d.oldText, d.newText);
         return `<div class="diff"><div class="lb">${esc(d.label)} <span class="muted">${d.oldLines ? `작년 줄 ${d.oldLines[0]}` : "작년 판에 없음"} → 올해 줄 ${d.newLines?.[0] ?? "?"}</span></div>` +
-          `<div class="ln old"><span class="sg">−</span>${m.old ?? "(작년 판에 없음)"}</div><div class="ln new"><span class="sg">+</span>${m.neu}</div></div>`;
+          `<div class="ln old"><span class="sg">−</span>${mm.old ?? "(작년 판에 없음)"}</div><div class="ln new"><span class="sg">+</span>${mm.neu}</div></div>`;
     };
     if (a.changedFromLastYear || diffs.length) {
       html += `<div class="sh">작년과 달라진 점</div>`;
@@ -550,7 +671,7 @@
     // 4) 세부: 문장마다 인용
     html += `<details class="more"><summary>자세히 · 문장별 근거, 바뀐 조항 ${diffs.length}개, 보낸 발췌 ${a.evidence.length}건</summary>` +
       `<div class="sh">해석 근거 <span class="note">문장마다 발췌 ID 인용 · 인용 검사 ${a.citation.passed}/${a.citation.total}</span></div>` +
-      a.points.map((p) => { const inl = new Set([...String(p.text).matchAll(/\bE\d+\b/g)].map((m) => m[0])); return `<div class="pt">${inlineCites(p.text)} ${p.cites.filter((c) => !inl.has(c)).map(citeBadge).join("")}${p.citationOk ? "" : ' <span class="cite bad">인용 검사 실패</span>'}</div>`; }).join("") +
+      a.points.map((p) => { const inl = new Set([...String(p.text).matchAll(/\bE\d+\b/g)].map((x) => x[0])); return `<div class="pt">${inlineCites(p.text)} ${p.cites.filter((c) => !inl.has(c)).map(citeBadge).join("")}${p.citationOk ? "" : ' <span class="cite bad">인용 검사 실패</span>'}</div>`; }).join("") +
       (a.needsHumanCheck ? `<p><span class="cite bad">확인 필요</span> <span class="muted">근거가 모자라 사람이 확인해야 함</span></p>` : "") +
       (diffs.length > 1 ? `<div class="sh">바뀐 조항 <span class="note">작년 판 ↔ 올해 판 · 공개 사본 · 코드 비교</span></div>` + diffs.slice(1).map(diffHtml).join("") : "");
 
@@ -559,7 +680,12 @@
       a.evidence.map((e) => `<div class="ev"><div>${citeBadge(e.eid)} ${esc(evLabel(e))}</div><pre>${esc(e.text.slice(0, 600))}</pre></div>`).join("") +
       (a.rejected.length ? `<div class="err" style="font-weight:500">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "") +
       `</details></details>`;
-    $("#answer").innerHTML = html;
+    el.innerHTML = html;
+
+    // 복사용 글: 결론 + 문장 + 근거 위치 (발췌 ID는 뺌)
+    const noIds = (t) => String(t ?? "").replace(/\s*[\[(]?\bE\d+\b[\])]?/g, "").trim();
+    m.copyText = [noIds(a.conclusion), ...a.points.map((p) => `- ${noIds(p.text)}`),
+      ...(cited.length ? ["", "근거", ...cited.map((id) => { const e = ev[id]; return `- ${e.clause ? `${e.clause} · ` : ""}${stripExt(e.file)} ${loc(e.lines)}`; })] : [])].join("\n");
   }
 
   // ---------- 파일 등급 · 소급 소명 · 반출 기록 ----------
@@ -608,56 +734,435 @@
     }).join("") || `<tr><td colspan="6" class="muted">기록 없음</td></tr>`;
   }
 
-  // ---------- 동작 ----------
-  let lastAsk = null;
-  $("#go").addEventListener("click", async () => {
-    const question = $("#q").value.trim();
-    if (!question) return;
-    $("#go").disabled = true; $("#go").textContent = "묻는 중…"; $("#ask-meta").textContent = "";
-    $("#lib-out").innerHTML = ""; $("#lib-meta").textContent = ""; $("#lib").disabled = false;
-    $("#result").classList.add("hidden"); $("#dry-panel").classList.add("hidden"); $("#boundary").classList.add("hidden");
-    renderLanes(); $("#lanes").classList.add("running");
-    const done = busy($("#ask-busy"), "PC 검색 → 등급 조회 → 중계서버(출처 대조·리랭크) → Qwen 답 생성 중… 보통 10초 안팎");
-    const t0 = performance.now();
-    lastAskT0 = Date.now() - 500;
-    const r = await post("/api/ask", { question });
-    done(); $("#go").disabled = false; $("#go").textContent = "묻기"; $("#lanes").classList.remove("running");
-    if (r.error) { renderLanes(); $("#ask-busy").innerHTML = `<div class="err" role="alert">오류: ${esc(r.error)}</div>`; return; }
-    lastAsk = r;
-    $("#ask-meta").textContent = `규칙 ${r.rulesVersion} · 질문 등급 ${r.questionGrade} · ${r.route === "external" ? "외부(Qwen)" : "내부 경로"} · ${(Math.round(performance.now() - t0) / 1000).toFixed(1)}초`;
-    renderLanes(laneState(r));
-    renderAnswer(r);
-    const idQ = r.questionGrade !== "O";
-    $("#lib").disabled = idQ;
-    $("#lib-meta").textContent = idQ ? "식별자가 든 질문은 중계서버로 보내지 않아 사서 루프도 돌리지 않음" : "";
-    const sent = await egressSince(lastAskT0);
-    renderBoundary(r, sent);
-    renderDry(r.dryRun, sent);
-    $("#dry-panel").classList.toggle("hidden", !$("#dry").checked);
-    loadEgress();
-  });
-  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("#go").click(); });
-  $("#dry").addEventListener("change", () => { if ($("#dry-list").innerHTML) $("#dry-panel").classList.toggle("hidden", !$("#dry").checked); });
-  document.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { $("#q").value = b.dataset.q; $("#q").focus(); }));
+  // ---------- 대화 ----------
+  const EXAMPLES = [
+    { t: "신규 수급자 이자소득", q: "올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?" },
+    { t: "보증금 환산", q: "올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?" },
+    { t: "주민번호가 든 질문", q: "이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?" },
+    { t: "답이 명단에만 있는 질문", q: "전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?" },
+  ];
+  const asked = new Set();
+  const ICON = {
+    send: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4M10 4l-5 5M10 4l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    stop: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="5.5" width="9" height="9" rx="1.5" fill="currentColor"/></svg>',
+    copy: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="7" width="9" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 4.5H6A1.5 1.5 0 0 0 4.5 6v7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    again: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15.5 10a5.5 5.5 0 1 1-1.6-3.9M15.5 4v3.5H12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    more: '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l3.5 3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    flow: '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="5" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="12" y="12" width="5" height="4" rx="1" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 8v4.5a1 1 0 0 0 1 1H12" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>',
+  };
 
-  $("#lib").addEventListener("click", async () => {
-    $("#lib").disabled = true; $("#lib-meta").textContent = ""; $("#lib-out").innerHTML = "";
-    const done = busy($("#lib-out"), "AutoRAG Agent 사서 루프가 공개 사본에서 근거를 찾는 중… 보통 20초 안팎", "relay");
-    const t0 = Date.now() - 500;
-    const r = await post("/api/librarian", { question: $("#q").value.trim() });
-    done(); $("#lib").disabled = false;
-    if (r.error) { $("#lib-out").innerHTML = `<div class="err" role="alert">실패: ${esc(String(r.error).slice(0, 200))}</div>`; return; }
-    const sent = await egressSince(t0);
-    const models = sent ? [...new Set(sent.map((x) => x.model))] : [];
-    $("#lib-meta").textContent = "";
-    const md = (t) => esc(t).replace(/^#+\s*(.*)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
-    $("#lib-out").innerHTML = `<div class="libout"><div class="kpis" style="margin-bottom:8px"><span class="kpi relay">AutoRAGAgent.searchDocuments</span><span class="kpi">${(r.ms / 1000).toFixed(1)}초</span>` +
-      (sent ? `<span class="kpi relay">중계서버 통과 ${sent.length}회 · ${fmt(sent.reduce((n, x) => n + (x.chars ?? 0), 0))}자</span><span class="kpi">${models.map(esc).join(" · ")}</span>` : "") +
-      `<span class="kpi">공개 사본 작업공간 · 모델·Jev = 제공 Qwen</span></div><pre>${md(r.answer)}</pre>` +
-      (r.results?.length ? `<div class="libres"><div class="sh">찾은 근거 ${r.results.length}건</div>` + r.results.map((x) => `<div><b>${esc(x.title)}</b> ${x.evidence.map((e) => `<span class="muted">${e.lineNumber ? `줄 ${e.lineNumber}–${e.lineEnd}` : ""}${e.section ? ` · ${esc(e.section)}` : ""}</span>`).join(" / ")}</div>`).join("") + `</div>` : "") +
-      `</div>`;
-    loadEgress();
+  const thread = $("#thread"), ta = $("#q"), sendBtn = $("#send");
+  let cur = null; // 지금 진행 중인 요청 { ctl, m }
+
+  // 자동 스크롤: 맨 아래에 있을 때만 따라간다
+  let follow = true;
+  const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 140;
+  function syncDown() { $("#tobottom").classList.toggle("hidden", follow || !thread.children.length || !$("#view-officer").classList.contains("hidden")); }
+  addEventListener("scroll", () => { follow = atBottom(); syncDown(); }, { passive: true });
+  function bump() { if (follow) scrollTo({ top: document.documentElement.scrollHeight }); syncDown(); }
+  $("#tobottom").addEventListener("click", () => { follow = true; scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" }); syncDown(); });
+
+  function setSend() {
+    sendBtn.classList.toggle("stop", !!cur);
+    sendBtn.innerHTML = cur ? ICON.stop : ICON.send;
+    sendBtn.setAttribute("aria-label", cur ? "중지" : "보내기");
+    sendBtn.title = cur ? "중지" : "보내기 (Enter)";
+    sendBtn.disabled = !cur && !ta.value.trim();
+    thread.querySelectorAll(".act.again, .act.libbtn").forEach((b) => { b.disabled = !!cur || b.dataset.off === "1"; });
+    document.querySelectorAll(".ex-card, .related .chipbtn").forEach((b) => { b.disabled = !!cur; });
+  }
+  function autosize() { ta.style.height = "auto"; ta.style.height = `${Math.min(ta.scrollHeight, 200)}px`; }
+  ta.addEventListener("input", () => { autosize(); setSend(); });
+  ta.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (!cur) submit();
   });
+  $("#composer").addEventListener("submit", (e) => { e.preventDefault(); if (cur) cur.ctl.abort(); else submit(); });
+  function submit() {
+    const question = ta.value.trim();
+    if (!question || cur) return;
+    ta.value = ""; autosize();
+    askStream(question);
+  }
+
+  $("#ex-grid").innerHTML = EXAMPLES.map((x, i) => `<button class="ex-card" type="button" data-ex="${i}"><b>${esc(x.t)}</b><span>${mark(x.q)}</span></button>`).join("");
+  $("#ex-grid").addEventListener("click", (e) => { const b = e.target.closest("[data-ex]"); if (b && !cur) askStream(EXAMPLES[+b.dataset.ex].q); });
+
+  function relatedHtml() {
+    const rest = EXAMPLES.filter((x) => !asked.has(x.q));
+    return rest.length ? `<span class="muted">다른 예시</span>` + rest.map((x) => `<button class="chipbtn" type="button" data-q="${esc(x.q)}">${esc(x.t)}</button>`).join("") : "";
+  }
+
+  // 메시지 하나 = 사용자 말풍선 + 어시스턴트 답
+  function newTurn(question) {
+    $("#empty").classList.add("hidden");
+    thread.querySelectorAll(".related").forEach((x) => (x.innerHTML = ""));
+    const turn = document.createElement("section");
+    turn.className = "turn";
+    turn.setAttribute("aria-label", "질문과 답");
+    turn.innerHTML = `<div class="turn-user"><div class="bubble">${mark(question)}</div></div>
+    <article class="msg" aria-label="답">
+      <div class="work">
+        <button class="work-head" type="button" aria-expanded="true">
+          <span class="wicon"><span class="spin sm"></span></span><span class="wtitle" role="status">작업 중</span><span class="wtime">0.0초</span><span class="chev" aria-hidden="true"></span>
+        </button>
+        <ol class="steps" aria-label="작업 단계"></ol>
+      </div>
+      <div class="srcs hidden"></div>
+      <div class="body" aria-live="polite" aria-busy="true"></div>
+      <details class="pc-only hidden"><summary class="pc-summary">PC 안에서만 보기</summary><div class="kpis pc-kpi" style="margin:10px 0 8px"></div><div class="withheld"></div></details>
+      <div class="lib hidden"></div>
+      <div class="actions hidden" role="toolbar" aria-label="답 도구">
+        <button class="act copy" type="button">${ICON.copy}<span>복사</span></button>
+        <button class="act again" type="button">${ICON.again}<span>다시 묻기</span></button>
+        <button class="act libbtn" type="button" title="AutoRAG Agent 사서 루프 · 공개 문서만 다시 뒤짐">${ICON.more}<span>근거 더 찾기</span></button>
+        <button class="act flowt" type="button" aria-expanded="false">${ICON.flow}<span>처리 흐름</span></button>
+        <span class="act-note" aria-live="polite"></span>
+      </div>
+      <div class="flowbox hidden">
+        <section class="card" aria-label="처리 흐름">
+          <h2>처리 흐름 <span class="zone pc">주무관 PC · 업무망 · 키 없음</span><span class="zone relay">기관 중계서버 · DMZ · Qwen 키</span> <span class="muted flow-meta" style="margin-left:auto"></span></h2>
+          <div class="lanes"></div>
+          <div class="boundary hidden" aria-live="polite"></div>
+          <div class="kpis relay-kpi" style="margin-top:10px"></div>
+          <label class="drybox"><input type="checkbox" class="dry-cb" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
+        </section>
+        <section class="dry hidden" aria-label="게이트 끔 미리보기">
+          <h2>게이트 끔 미리보기 <span class="tag dryt">dry-run · 실제로 보내지 않음</span> <span class="note">게이트 없는 구성이었다면: 원 질문으로 topK 10을 그대로 보냄</span></h2>
+          <div class="cmp dry-kpi"></div>
+          <div class="dry-list"></div>
+        </section>
+      </div>
+      <div class="related"></div>
+    </article>`;
+    thread.appendChild(turn);
+    const el = turn.querySelector(".msg");
+    const m = { question, el, q: (s) => el.querySelector(s), steps: new Map(), streamed: false };
+    m.body = m.q(".body");
+    m.work = m.q(".work");
+    renderLanes(m.q(".lanes"));
+    // 메시지 도구
+    m.q(".work-head").addEventListener("click", () => {
+      if (m.work.dataset.state === "run") return;
+      const c = m.work.classList.toggle("collapsed");
+      m.q(".work-head").setAttribute("aria-expanded", String(!c));
+    });
+    m.q(".copy").addEventListener("click", async () => {
+      const t = m.copyText ?? m.body.innerText;
+      try { await navigator.clipboard.writeText(t); }
+      catch { const x = document.createElement("textarea"); x.value = t; document.body.appendChild(x); x.select(); document.execCommand("copy"); x.remove(); }
+      m.q(".act-note").textContent = "복사함";
+      setTimeout(() => { m.q(".act-note").textContent = m.note ?? ""; }, 1500);
+    });
+    m.q(".again").addEventListener("click", () => { if (!cur) askStream(m.question); });
+    m.q(".libbtn").addEventListener("click", () => { if (!cur) moreEvidence(m); });
+    m.q(".flowt").addEventListener("click", () => {
+      const open = m.q(".flowbox").classList.toggle("hidden") === false;
+      m.q(".flowt").setAttribute("aria-expanded", String(open));
+    });
+    m.q(".dry-cb").addEventListener("change", () => m.q(".dry").classList.toggle("hidden", !m.q(".dry-cb").checked || !m.q(".dry-list").innerHTML));
+    m.q(".related").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b && !cur) askStream(b.dataset.q); });
+    follow = true;
+    bump();
+    return m;
+  }
+
+  // ---------- 작업 표시 ----------
+  const STEP_NAME = Object.fromEntries(STEPS.map((s) => [s.key, s]));
+  function stepIcon(status) {
+    if (status === "run") return '<span class="spin sm"></span>';
+    if (status === "done") return '<span class="d">✓</span>';
+    if (status === "stop") return '<span class="x">!</span>';
+    return '<span class="k"></span>';
+  }
+  function renderSteps(m, root = m.work, map = m.steps, order = STEPS.map((s) => s.key)) {
+    const keys = [...order.filter((k) => map.has(k)), ...[...map.keys()].filter((k) => !order.includes(k))];
+    const seen = root._seen ?? (root._seen = new Set());
+    root.querySelector(".steps").innerHTML = keys.map((k) => {
+      const s = map.get(k);
+      const fresh = !seen.has(k);
+      seen.add(k);
+      const st = s.status === "skip" ? "건너뜀" : s.status === "stop" ? "멈춤" : s.status === "run" ? "진행 중" : "완료";
+      return `<li class="step ${esc(s.status)}${fresh ? " fresh" : ""}"><span class="si" aria-label="${st}">${stepIcon(s.status)}</span><span class="lane ${esc(s.lane)}">${s.lane === "pc" ? "PC" : "중계서버"}</span>` +
+        `<span><span class="lbl">${esc(s.label)}</span>${s.detail ? `<span class="sd" title="${esc(s.detail)}">${esc(s.detail)}</span>` : ""}</span>` +
+        `<span class="sm">${s.ms != null ? `${fmt(s.ms)}ms` : s.status === "skip" ? "건너뜀" : ""}</span></li>`;
+    }).join("");
+  }
+  function workStart(root, title) {
+    const t0 = performance.now();
+    root.dataset.state = "run";
+    root.classList.remove("collapsed");
+    root.querySelector(".wicon").innerHTML = '<span class="spin sm"></span>';
+    root.querySelector(".wtitle").textContent = title;
+    const tm = root.querySelector(".wtime");
+    tm.classList.remove("hidden");
+    const id = setInterval(() => { tm.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`; }, 100);
+    return { t0, stop: () => clearInterval(id), sec: () => (performance.now() - t0) / 1000 };
+  }
+  function workDone(root, timer, text, ok = true, collapse = true) {
+    timer.stop();
+    root.dataset.state = ok ? "done" : "stop";
+    root.querySelector(".wicon").innerHTML = ok ? '<span class="ok-ic">✓</span>' : '<span class="no-ic">!</span>';
+    root.querySelector(".wtitle").textContent = text;
+    root.querySelector(".wtime").classList.add("hidden");
+    root.classList.toggle("collapsed", collapse);
+    root.querySelector(".work-head").setAttribute("aria-expanded", String(!collapse));
+  }
+  // 흐름도도 단계 이벤트로 같이 움직인다
+  function liveLanes(m) {
+    const st = {};
+    for (const [k, s] of m.steps) st[k] = { cls: s.status === "run" ? "run" : s.status, dt: s.detail ?? (s.status === "run" ? "진행 중" : ""), ms: s.ms };
+    renderLanes(m.q(".lanes"), st);
+  }
+  // 완성본(final)에서 단계 목록을 채운다: 스트림이 안 보낸 단계, 아직 진행 중으로 남은 단계
+  function stepsFromFinal(m, r) {
+    const ls = laneState(r);
+    for (const s of STEPS) {
+      const have = m.steps.get(s.key);
+      if (have && have.status !== "run") continue;
+      const x = ls[s.key];
+      if (!x) continue;
+      const detail = x.dt ?? (x.html ? x.html.replace(/<[^>]+>/g, "") : "");
+      m.steps.set(s.key, { label: s.name, lane: s.lane, status: x.cls === "idle" ? "skip" : x.cls, detail, ms: x.ms });
+    }
+    renderSteps(m);
+  }
+  function summaryLine(m, r, sec) {
+    const s = `${sec.toFixed(1)}초`;
+    const n = [...m.steps.values()].filter((x) => x.status === "done" || x.status === "stop").length;
+    const wh = r.withheld ?? [];
+    const nonOFiles = new Set(wh.filter((h) => h.grade !== "O").map((h) => h.path)).size;
+    const kept = nonOFiles ? `내부 문서 ${nonOFiles}개는 PC에 남김` : "PC에 남긴 문서 없음";
+    if (r.questionGrade !== "O") return `${s} · 질문에 식별자가 있어 AI에 보내지 않음 · 관련 문서 ${new Set(wh.map((h) => h.path)).size}개는 PC 안에서만`;
+    if (r.route === "internal" || !r.answer || r.answer.route === "internal") return `${s} · ${n}단계 · 답 생성 안 함 · ${kept}`;
+    return `${s} · ${n}단계 · 공개 문서 발췌만 보냄 · ${kept}`;
+  }
+
+  // ---------- 근거 먼저 · 타이핑 ----------
+  function renderSources(m, d) {
+    const evs = d.evidence ?? [];
+    if (!evs.length) return;
+    const box = m.q(".srcs");
+    box.innerHTML = `<div class="sh">근거 ${evs.length}건 <span class="note">공개 사본에서 출처 대조 통과 · 이 발췌만 답 생성에 보냄</span></div><div class="src-row">` +
+      evs.map((e, i) => `<span class="src${i >= 6 ? " hidden" : ""}" title="${esc(String(e.text ?? "").slice(0, 300))}"><b>${esc(e.eid)}</b>${esc(e.kind)}${e.clause ? ` · ${esc(e.clause)}` : ""} · ${esc(stripExt(e.file))}${e.lines ? ` · ${loc(e.lines)}` : ""}</span>`).join("") +
+      (evs.length > 6 ? `<button type="button" class="src more-src">+${evs.length - 6}건</button>` : "") + `</div>`;
+    box.querySelector(".more-src")?.addEventListener("click", (e) => { box.querySelectorAll(".src.hidden").forEach((x) => x.classList.remove("hidden")); e.currentTarget.remove(); });
+    box.classList.remove("hidden");
+    bump();
+  }
+  function renderTyping(m, d) {
+    const cite = (t) => esc(t).replace(/\(?\[?\b(E\d+)\b\]?\)?/g, (_, id) => `<span class="cite">${esc(id)}</span>`);
+    const pts = (d.points ?? []).filter((p) => p);
+    const cursor = '<span class="cursor" aria-hidden="true"></span>';
+    const concl = `<div class="concl">${conclHtml(d.conclusion ?? "", cite)}${pts.length ? "" : cursor}</div>`;
+    m.body.innerHTML = `<div class="typing">${concl}${pts.map((p, i) => `<div class="pt">${cite(p)}${i === pts.length - 1 ? cursor : ""}</div>`).join("")}</div>`;
+    bump();
+  }
+
+  // ---------- 묻기 (스트리밍) ----------
+  async function askStream(question) {
+    if (cur || !question.trim()) return;
+    asked.add(question);
+    const m = newTurn(question);
+    const ctl = new AbortController();
+    cur = { ctl, m };
+    setSend();
+    const timer = workStart(m.work, "작업 중");
+    m.t0Wall = Date.now() - 500;
+    lastAskT0 = m.t0Wall;
+    let final = null;
+    const onEvent = (ev, d) => {
+      if (ev === "step") {
+        const base = STEP_NAME[d.id] ?? {};
+        const prev = m.steps.get(d.id);
+        m.steps.set(d.id, { label: d.label ?? base.name ?? d.id, lane: d.lane ?? base.lane ?? "pc", status: d.status, detail: d.detail ?? (d.status === "run" ? prev?.detail : undefined), ms: d.ms });
+        if (d.id === "id" && d.status === "stop") m.idStop = true;
+        renderSteps(m); liveLanes(m); bump();
+      } else if (ev === "withheld") {
+        renderWithheld(m, { withheld: d.items ?? [], route: m.idStop ? "internal" : "external", questionGrade: m.idStop ? "S" : "O" });
+        bump();
+      } else if (ev === "evidence") renderSources(m, d);
+      else if (ev === "delta") renderTyping(m, d);
+      else if (ev === "final") final = d;
+      else if (ev === "error") throw new Error(d?.message ?? "오류");
+    };
+    try {
+      try {
+        await sse("/api/ask/stream", { question }, ctl.signal, onEvent);
+        m.streamed = true;
+      } catch (e) {
+        if (!e.fallback) throw e;
+        // 스트림 엔드포인트가 없으면 기존 묻기로 (단계는 끝난 뒤 한 번에)
+        m.steps.set("all", { label: "PC 검색 → 등급 조회 → 중계서버(출처 대조·리랭크) → Qwen 답 생성", lane: "pc", status: "run" });
+        renderSteps(m);
+        const r = await post("/api/ask", { question }, ctl.signal);
+        m.steps.delete("all");
+        if (r.error) throw new Error(r.error);
+        final = r;
+      }
+      if (!final) throw new Error("스트림이 끝났지만 답이 오지 않았습니다");
+      finishAsk(m, final, timer);
+    } catch (e) {
+      const aborted = e.name === "AbortError";
+      for (const s of m.steps.values()) if (s.status === "run") { s.status = "stop"; s.detail = aborted ? "중지함" : s.detail; }
+      m.steps.delete("all");
+      renderSteps(m); liveLanes(m);
+      workDone(m.work, timer, aborted ? `중지함 · ${timer.sec().toFixed(1)}초` : `오류 · ${timer.sec().toFixed(1)}초`, false, false);
+      m.body.setAttribute("aria-busy", "false");
+      const partial = m.body.innerHTML;
+      m.body.innerHTML = (aborted ? partial.replace(/<span class="cursor"[^>]*><\/span>/g, "") : "") +
+        (aborted ? `<p class="stopped">중지했습니다. 중계서버를 지난 호출은 반출 기록에 남습니다.</p>` : `<div class="err" role="alert">오류: ${esc(String(e.message ?? e).slice(0, 240))}</div>`);
+      m.q(".actions").classList.remove("hidden");
+      m.q(".copy").disabled = !partial;
+      m.q(".libbtn").dataset.off = "1";
+      m.q(".flowt").disabled = true;
+      m.q(".related").innerHTML = relatedHtml();
+    } finally {
+      cur = null;
+      setSend();
+      bump();
+      loadEgress();
+    }
+  }
+
+  async function finishAsk(m, r, timer) {
+    m.r = r;
+    r.final = true;
+    stepsFromFinal(m, r);
+    const sec = timer.sec();
+    workDone(m.work, timer, summaryLine(m, r, sec));
+    m.q(".srcs").classList.add("hidden");
+    renderAnswer(m, r);
+    m.body.setAttribute("aria-busy", "false");
+    renderLanes(m.q(".lanes"), laneState(r));
+    m.q(".flow-meta").textContent = `규칙 ${r.rulesVersion} · 질문 등급 ${r.questionGrade} · ${r.route === "external" ? "외부(Qwen)" : "내부 경로"} · ${sec.toFixed(1)}초`;
+    const idQ = r.questionGrade !== "O";
+    m.q(".libbtn").dataset.off = idQ ? "1" : "0";
+    m.note = idQ ? "식별자가 든 질문은 중계서버로 보내지 않아 사서 루프도 돌리지 않음" : "";
+    m.q(".act-note").textContent = m.note;
+    m.q(".actions").classList.remove("hidden");
+    m.q(".related").innerHTML = relatedHtml();
+    setSend();
+    bump();
+    const sent = await egressSince(m.t0Wall);
+    renderBoundary(m.q(".boundary"), r, sent);
+    renderDry(m, r.dryRun, sent);
+    m.q(".dry").classList.toggle("hidden", !m.q(".dry-cb").checked);
+  }
+
+  // ---------- 근거 더 찾기 (사서 루프, 스트리밍) ----------
+  const md = (t) => esc(t).replace(/^#+\s*(.*)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  const OP = { replace: "고침", retract: "철회", add: "추가", confirm: "확인" };
+  const PROGRESS_KO = { "Reviewing the query.": "질문 검토 중", "Reviewing the query": "질문 검토 중" };
+  function libText(text, revs) {
+    let h = md(text ?? "");
+    for (const v of revs) {
+      if (!v.original) continue;
+      const o = md(v.original);
+      if (!h.includes(o)) continue;
+      if (v.op === "replace") h = h.replace(o, `<del>${o}</del> <ins>${md(v.replacement ?? "")}</ins>`);
+      else if (v.op === "retract") h = h.replace(o, `<del>${o}</del>`);
+    }
+    const adds = revs.filter((v) => v.op === "add" && v.replacement);
+    return h + adds.map((v) => `\n<ins>${md(v.replacement)}</ins>`).join("");
+  }
+  function libResults(results) {
+    return results?.length ? `<div class="libres"><div class="sh">찾은 근거 ${results.length}건</div>` + results.map((x) => `<div><b>${esc(x.title)}</b> ${(x.evidence ?? []).map((e) => `<span class="muted">${e.lineNumber ? `줄 ${e.lineNumber}–${e.lineEnd}` : ""}${e.section ? ` · ${esc(e.section)}` : ""}</span>`).join(" / ")}</div>`).join("") + `</div>` : "";
+  }
+  async function moreEvidence(m) {
+    if (cur) return;
+    const box = m.q(".lib");
+    box.classList.remove("hidden");
+    box.innerHTML = `<div class="work lib-work"><button class="work-head" type="button" aria-expanded="true"><span class="wicon"></span><span class="wtitle" role="status"></span><span class="wtime">0.0초</span><span class="chev" aria-hidden="true"></span></button><ol class="steps" aria-label="사서 루프 단계"></ol></div><div class="lib-out" aria-live="polite" aria-busy="true"></div>`;
+    const work = box.querySelector(".lib-work"), out = box.querySelector(".lib-out");
+    const isLast = thread.lastElementChild?.contains(m.el);
+    const bumpL = () => (isLast ? bump() : syncDown());
+    if (!isLast) box.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    work.querySelector(".work-head").addEventListener("click", () => {
+      if (work.dataset.state === "run") return;
+      const c = work.classList.toggle("collapsed");
+      work.querySelector(".work-head").setAttribute("aria-expanded", String(!c));
+    });
+    const ctl = new AbortController();
+    cur = { ctl, m };
+    setSend();
+    const timer = workStart(work, "근거 더 찾는 중 · AutoRAG Agent 사서 루프 · 공개 사본만");
+    const t0Wall = Date.now() - 500;
+    const lines = new Map();
+    let n = 0, lastKey = null, lastT = performance.now();
+    const add = (label, detail, status = "run") => {
+      const now = performance.now();
+      if (lastKey && lines.get(lastKey).status === "run") Object.assign(lines.get(lastKey), { status: "done", ms: Math.round(now - lastT) });
+      lastKey = `p${++n}`; lastT = now;
+      lines.set(lastKey, { label, detail, lane: "relay", status });
+      renderSteps(null, work, lines, []);
+      bumpL();
+    };
+    const closeLast = () => { if (lastKey && lines.get(lastKey).status === "run") Object.assign(lines.get(lastKey), { status: "done", ms: Math.round(performance.now() - lastT) }); renderSteps(null, work, lines, []); };
+    let prelim = null, final = null;
+    const revs = [];
+    const showText = (text, tag) => {
+      out.innerHTML = `<div class="libout"><div class="kpis" style="margin-bottom:8px">${tag}</div><pre>${libText(text, revs)}</pre></div>`;
+      bumpL();
+    };
+    const tagNow = () => `<span class="kpi relay">AutoRAGAgent.searchDocuments</span><span class="rtag">먼저 찾은 답 · 검증 중</span>${revs.length ? ` <span class="rtag">고침 ${revs.length}건</span>` : ""}`;
+    add("사서 루프 시작", "중계서버 쪽 공개 사본 작업공간 · 모델·Jev = 제공 Qwen");
+    try {
+      try {
+        await sse("/api/librarian/stream", { question: m.question }, ctl.signal, (ev, d) => {
+          if (ev === "progress") {
+            const raw = String(d?.text ?? d ?? "").trim();
+            if (!raw) return;
+            const text = PROGRESS_KO[raw] ?? raw;
+            const last = lastKey && lines.get(lastKey);
+            // 같은 문장이 자라는 누적값이면 마지막 줄을 교체
+            if (last && last.raw && raw.startsWith(last.raw) && last.status === "run") { last.label = text; last.raw = raw; renderSteps(null, work, lines, []); bumpL(); }
+            else { add(text); lines.get(lastKey).raw = raw; }
+          }
+          else if (ev === "preliminary") {
+            prelim = d;
+            add("먼저 찾은 답", `${d.results?.length ?? 0}건 근거 · ${d.ms != null ? `${(d.ms / 1000).toFixed(1)}초` : ""} · 이어서 검증`);
+            showText(d.answer, tagNow());
+          } else if (ev === "revision") {
+            const v = d.revision ?? d;
+            revs.push(v);
+            add(`${OP[v.op] ?? v.op}${v.original ? `: ${snippet(v.original, 40)}` : ""}`, v.reason);
+            if (prelim) showText(prelim.answer, tagNow());
+          } else if (ev === "final") final = d;
+          else if (ev === "error") throw new Error(d?.message ?? "오류");
+        });
+      } catch (e) {
+        if (!e.fallback) throw e;
+        const r = await post("/api/librarian", { question: m.question }, ctl.signal);
+        if (r.error) throw new Error(r.error);
+        final = r;
+      }
+      if (!final) throw new Error("스트림이 끝났지만 결과가 오지 않았습니다");
+      closeLast();
+      const sent = await egressSince(t0Wall);
+      const models = sent ? [...new Set(sent.map((x) => x.model))] : [];
+      const sec = final.ms != null ? final.ms / 1000 : timer.sec();
+      workDone(work, timer, `${sec.toFixed(1)}초 · 사서 루프${sent ? ` · 중계서버 통과 ${sent.length}회` : ""}${revs.length ? ` · 고침 ${revs.length}건` : ""} · 공개 사본만`);
+      out.innerHTML = `<div class="libout"><div class="kpis" style="margin-bottom:8px"><span class="kpi relay">AutoRAGAgent.searchDocuments</span><span class="kpi">${sec.toFixed(1)}초</span>` +
+        (sent ? `<span class="kpi relay">중계서버 통과 ${sent.length}회 · ${fmt(sent.reduce((k, x) => k + (x.chars ?? 0), 0))}자</span><span class="kpi">${models.map(esc).join(" · ")}</span>` : "") +
+        `<span class="kpi">공개 사본 작업공간 · 모델·Jev = 제공 Qwen</span>${prelim ? `<span class="rtag ok">확정</span>` : ""}</div><pre>${md(final.answer)}</pre>` +
+        (revs.length ? `<details><summary>먼저 찾은 답에서 고친 것 ${revs.length}건</summary>` + revs.map((v) => `<div class="ev"><b>${esc(OP[v.op] ?? v.op)}</b> <span class="muted">${esc(v.reason ?? "")}</span>${v.original ? `<div><del>${esc(v.original)}</del></div>` : ""}${v.replacement ? `<div><ins>${esc(v.replacement)}</ins></div>` : ""}</div>`).join("") + `</details>` : "") +
+        libResults(final.results) + `</div>`;
+    } catch (e) {
+      const aborted = e.name === "AbortError";
+      for (const s of lines.values()) if (s.status === "run") { s.status = "stop"; s.detail = aborted ? "중지함" : s.detail; }
+      renderSteps(null, work, lines, []);
+      workDone(work, timer, aborted ? `중지함 · ${timer.sec().toFixed(1)}초` : `실패 · ${timer.sec().toFixed(1)}초`, false, false);
+      out.insertAdjacentHTML("beforeend", aborted ? `<p class="stopped">중지했습니다. 중계서버를 지난 호출은 반출 기록에 남습니다.</p>` : `<div class="err" role="alert">실패: ${esc(String(e.message ?? e).slice(0, 200))}</div>`);
+    } finally {
+      out.setAttribute("aria-busy", "false");
+      cur = null;
+      setSend();
+      bumpL();
+      loadEgress();
+    }
+  }
 
   document.querySelectorAll("[data-rules]").forEach((b) => b.addEventListener("click", async () => {
     const all = document.querySelectorAll("[data-rules]");
@@ -682,20 +1187,18 @@
     const officer = v === "officer";
     $("#view-user").classList.toggle("hidden", officer);
     $("#view-officer").classList.toggle("hidden", !officer);
+    document.body.classList.toggle("officer-on", officer);
     $("#tab-user").classList.toggle("on", !officer); $("#tab-user").setAttribute("aria-selected", String(!officer));
     $("#tab-officer").classList.toggle("on", officer); $("#tab-officer").setAttribute("aria-selected", String(officer));
     if (officer) loadEgress();
+    syncDown();
   }
   $("#tab-user").addEventListener("click", () => showView("user"));
   $("#tab-officer").addEventListener("click", () => showView("officer"));
-  function setFlow(open) {
-    $("#flow-wrap").classList.toggle("hidden", !open);
-    $("#flow-toggle").textContent = open ? "처리 흐름 숨기기" : "처리 흐름 보기";
-    $("#flow-toggle").setAttribute("aria-expanded", String(open));
-  }
-  $("#flow-toggle").addEventListener("click", () => setFlow($("#flow-wrap").classList.contains("hidden")));
 
-  renderLanes();
+  setSend();
+  autosize();
+  ta.focus();
   loadGrades().then(loadEgress);
 </script>
 </body>
