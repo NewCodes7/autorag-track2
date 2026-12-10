@@ -39,13 +39,7 @@ export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: numbe
     ],
     response_format: { type: "json_schema", json_schema: { name: a.schemaName, strict: true, schema: a.schema } },
   };
-  const t0 = performance.now();
-  const res = await fetch(`${BASE}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    signal: AbortSignal.timeout(60_000),
-  });
+  // 보내기 전에 기록한다. 시간 초과·연결 끊김이면 본문은 이미 나갔는데 응답이 없다 (통과 경로와 같은 순서)
   const rec = await logEgress({
     kind: a.kind,
     model: a.model,
@@ -53,7 +47,13 @@ export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: numbe
     rulesVersion: a.rulesVersion,
     payload: `${a.system}\n\n${a.user}`,
     excerpts: a.excerpts ?? [],
-    status: res.status,
+  });
+  const t0 = performance.now();
+  const res = await fetch(`${BASE}/chat/completions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(60_000),
   });
   if (!res.ok) throw new Error(`Qwen ${a.model} ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const j = (await res.json()) as { choices: { message: { content: string } }[] };
@@ -61,13 +61,6 @@ export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: numbe
 }
 
 export async function rerank(query: string, docs: { eid: string; text: string; file: string; lines?: [number, number] }[], topN: number, rulesVersion: string) {
-  const t0 = performance.now();
-  const res = await fetch(`${UPSTREAM_ORIGIN}/compatible-api/v1/reranks`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ model: MODELS.rerank, query, documents: docs.map((d) => d.text), top_n: topN }),
-    signal: AbortSignal.timeout(20_000),
-  });
   const rec = await logEgress({
     kind: "rerank",
     model: MODELS.rerank,
@@ -75,7 +68,13 @@ export async function rerank(query: string, docs: { eid: string; text: string; f
     rulesVersion,
     payload: [query, ...docs.map((d) => `[${d.eid}] ${d.text}`)].join("\n\n"),
     excerpts: docs.map((d) => ({ eid: d.eid, file: d.file, lines: d.lines })),
-    status: res.status,
+  });
+  const t0 = performance.now();
+  const res = await fetch(`${UPSTREAM_ORIGIN}/compatible-api/v1/reranks`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: MODELS.rerank, query, documents: docs.map((d) => d.text), top_n: topN }),
+    signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`rerank ${res.status}`);
   const j = (await res.json()) as { results: { index: number; relevance_score: number }[] };
