@@ -1,7 +1,8 @@
 // 주무관 PC 쪽 서버. Qwen 키가 없다 (.env.relay는 중계서버만 읽는다).
 import ui from "./ui.html";
 import { loadGrades, runGrading } from "./grade";
-import { PC_PORT } from "./paths";
+import { PC_PORT, RELAY_URL } from "./paths";
+import { ask, librarian, refreshRelay } from "./route";
 import type { RulesVersion } from "./rules";
 
 if (process.env.DASHSCOPE_API_KEY) {
@@ -10,11 +11,13 @@ if (process.env.DASHSCOPE_API_KEY) {
 }
 
 const json = (data: unknown, status = 200) => Response.json(data, { status });
+const fail = (e: unknown) => json({ error: String(e) }, 500);
 
 Bun.serve({
   hostname: "127.0.0.1",
   port: PC_PORT,
   development: false,
+  idleTimeout: 180,
   routes: {
     "/": ui,
     "/api/grades": {
@@ -23,8 +26,25 @@ Bun.serve({
         const { rules } = (await req.json().catch(() => ({}))) as { rules?: RulesVersion };
         const t0 = performance.now();
         const r = await runGrading(rules === "v2" ? "v2" : "v1");
-        return json({ ...r.grades, oCopy: r.oCopy, ms: Math.round(performance.now() - t0) });
+        const relay = await refreshRelay(); // 공개 사본이 바뀌었으니 중계서버 색인도 갱신
+        return json({ ...r.grades, oCopy: r.oCopy, relay, ms: Math.round(performance.now() - t0) });
       },
+    },
+    "/api/ask": {
+      POST: async (req) => {
+        const { question } = (await req.json()) as { question: string };
+        try { return json(await ask(question)); } catch (e) { return fail(e); }
+      },
+    },
+    "/api/librarian": {
+      POST: async (req) => {
+        const { question } = (await req.json()) as { question: string };
+        try { return json(await librarian(question)); } catch (e) { return fail(e); }
+      },
+    },
+    // 반출 기록은 중계서버에 있다 (보안 담당관 화면 자리). 당일은 같은 화면 아래에 띄운다
+    "/api/egress": async () => {
+      try { return json(await (await fetch(`${RELAY_URL}/egress`)).json()); } catch (e) { return fail(e); }
     },
   },
 });

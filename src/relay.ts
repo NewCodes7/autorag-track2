@@ -1,0 +1,244 @@
+// 기관 중계서버 (DMZ 대역). 당일은 같은 노트북에서 127.0.0.1:18787.
+// Qwen 키를 가진 유일한 프로세스. PC가 붙인 등급을 믿지 않고, 발췌가 공개 사본에 실제로 있는 문자열인지 다시 본다.
+import { createAutoRAGLite } from "@autorag/librarian";
+import { readdir } from "node:fs/promises";
+import { join } from "node:path";
+import { type ClauseIndex, clauseRefs, diffClause, indexClauses, type ClauseDiff } from "./clauses";
+import { readEgress } from "./egress";
+import { librarianSearch } from "./librarian";
+import { RELAY_CONFIG, RELAY_MIRROR, RELAY_O_COPY, RELAY_PORT } from "./paths";
+import { MODELS, assertKey, chatJson, passthrough, rerank } from "./qwen";
+import { type RulesVersion, gradeQuestion, scanText } from "./rules";
+
+assertKey();
+
+export interface Candidate {
+  id: string;
+  source: string;
+  file: string;
+  text: string;
+  lines?: [number, number];
+  section?: string;
+  score: number;
+}
+
+interface Evidence {
+  eid: string;
+  kind: "발췌" | "조항" | "작년 판";
+  file: string;
+  lines?: [number, number];
+  clause?: string;
+  text: string;
+}
+
+const norm = (s: string) => s.replace(/\s+/g, " ").trim();
+const mirrorOf = (file: string) => join(RELAY_MIRROR, "o-copy", `${file}.md`);
+const json = (data: unknown, status = 200) => Response.json(data, { status });
+
+async function refreshOCopy() {
+  const lite = createAutoRAGLite({ flags: { config: RELAY_CONFIG } });
+  const r = await lite.refresh();
+  return { scanned: r.scanned, written: r.written, deleted: r.deleted, files: await readdir(RELAY_O_COPY).catch(() => []) };
+}
+
+/** 공개 사본 중 "YYYY ... 업무 안내" 최신판과 그 전 판 */
+async function guideEditions(): Promise<{ newFile: string; oldFile?: string; newIdx: ClauseIndex; oldIdx: ClauseIndex } | null> {
+  const files = (await readdir(RELAY_O_COPY).catch(() => [] as string[])).filter((f) => /^\d{4}.*업무 안내/.test(f)).sort();
+  const newFile = files.at(-1);
+  if (!newFile) return null;
+  const oldFile = files.at(-2);
+  const newIdx = indexClauses(await Bun.file(mirrorOf(newFile)).text());
+  const oldIdx = oldFile ? indexClauses(await Bun.file(mirrorOf(oldFile)).text()) : new Map();
+  return { newFile, oldFile, newIdx, oldIdx };
+}
+
+async function checkSource(c: Candidate, rv: RulesVersion): Promise<string | null> {
+  const ids = scanText(c.text, rv).filter((h) => h.ruleId.startsWith("R1") || h.ruleId.startsWith("R5"));
+  if (ids.length) return `식별자 보조 검사: ${ids[0]!.ruleId}`;
+  const f = Bun.file(mirrorOf(c.file));
+  if (!(await f.exists())) return "공개 사본에 없는 파일";
+  if (!norm(await f.text()).includes(norm(c.text))) return "공개 사본에 없는 문자열";
+  return null;
+}
+
+const REWRITE_SCHEMA = {
+  type: "object",
+  properties: { queries: { type: "array", items: { type: "string" } } },
+  required: ["queries"],
+  additionalProperties: false,
+};
+
+const ANSWER_SCHEMA = {
+  type: "object",
+  properties: {
+    conclusion: { type: "string" },
+    points: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { text: { type: "string" }, cites: { type: "array", items: { type: "string" } } },
+        required: ["text", "cites"],
+        additionalProperties: false,
+      },
+    },
+    changed_from_last_year: { type: "string" },
+    needs_human_check: { type: "boolean" },
+  },
+  required: ["conclusion", "points", "changed_from_last_year", "needs_human_check"],
+  additionalProperties: false,
+};
+
+interface AnswerJson {
+  conclusion: string;
+  points: { text: string; cites: string[] }[];
+  changed_from_last_year: string;
+  needs_human_check: boolean;
+}
+
+async function handleRewrite(body: { question: string; rulesVersion: RulesVersion }) {
+  if (gradeQuestion(body.question, body.rulesVersion).grade !== "O") return json({ error: "식별자가 있는 질문은 받지 않습니다" }, 422);
+  const r = await chatJson<{ queries: string[] }>({
+    kind: "rewrite",
+    model: MODELS.rewrite,
+    rulesVersion: body.rulesVersion,
+    schemaName: "rewrite",
+    schema: REWRITE_SCHEMA,
+    system:
+      "너는 공무원 업무 지침 검색을 돕는다. 주무관이 입말로 쓴 질문을 기초연금 업무 안내·질의응답집에 실제로 쓰일 법한 행정 용어로 바꾼 검색어를 2~3개 만든다. " +
+      "예: 신규 수급자→신규 신청자, 작년→전년도, 올해→신청일이 속한 해. 질문에 없는 사실이나 숫자를 더하지 않는다. JSON으로만 답한다.",
+    user: `질문: ${body.question}`,
+  });
+  return json({ queries: r.data.queries.slice(0, 3), ms: r.ms, model: r.model, egressId: r.egressId });
+}
+
+async function handleAnswer(body: { question: string; rulesVersion: RulesVersion; candidates: Candidate[] }) {
+  const rv = body.rulesVersion;
+  const t: Record<string, number> = {};
+  if (gradeQuestion(body.question, rv).grade !== "O") return json({ error: "식별자가 있는 질문은 외부로 보내지 않습니다" }, 422);
+
+  // 1) 출처 대조
+  let t0 = performance.now();
+  const passed: Candidate[] = [];
+  const rejected: { id: string; file: string; reason: string }[] = [];
+  for (const c of body.candidates) {
+    const reason = await checkSource(c, rv);
+    if (reason) rejected.push({ id: c.id, file: c.file, reason });
+    else passed.push(c);
+  }
+  t.sourceCheck = Math.round(performance.now() - t0);
+  if (!passed.length) return json({ route: "internal", reason: "출처 대조를 통과한 공개 발췌가 없습니다", rejected, timings: t });
+
+  // 2) O 후보 재정렬 (qwen3-rerank). 실패하면 PC 검색 점수 순서
+  t0 = performance.now();
+  let top = passed.slice(0, 5);
+  let rerankInfo: { ok: boolean; egressId?: string; scores?: number[]; error?: string } = { ok: false };
+  if (passed.length > 1) {
+    try {
+      const r = await rerank(body.question, passed.map((c) => ({ eid: c.id, text: c.text, file: c.file, lines: c.lines })), Math.min(5, passed.length), rv);
+      top = r.order.map((o) => passed[o.index]!);
+      rerankInfo = { ok: true, egressId: r.egressId, scores: r.order.map((o) => Number(o.score.toFixed(3))) };
+    } catch (e) {
+      rerankInfo = { ok: false, error: String(e) };
+    }
+  }
+  t.rerank = Math.round(performance.now() - t0);
+
+  // 3) 조항 번호 따라가기 + 작년 판 같은 조항 (공개 사본에서 코드로)
+  const evidence: Evidence[] = top.map((c, i) => ({ eid: `E${i + 1}`, kind: "발췌", file: c.file, lines: c.lines, text: c.text }));
+  const diffs: ClauseDiff[] = [];
+  const ed = await guideEditions();
+  if (ed) {
+    const refs = [...new Set(top.flatMap((c) => clauseRefs(c.text)))].slice(0, 4);
+    for (const key of refs) {
+      const d = diffClause(key, ed.oldIdx, ed.newIdx);
+      if (!d) continue;
+      if (!evidence.some((e) => norm(e.text).includes(norm(d.newText))))
+        evidence.push({ eid: `E${evidence.length + 1}`, kind: "조항", file: ed.newFile, lines: d.newLines, clause: d.label, text: d.newText });
+      if (d.changed) {
+        diffs.push(d);
+        if (d.oldText && ed.oldFile)
+          evidence.push({ eid: `E${evidence.length + 1}`, kind: "작년 판", file: ed.oldFile, lines: d.oldLines, clause: d.label, text: d.oldText });
+      }
+    }
+  }
+
+  // 4) 답 생성 (qwen4-max, thinking 끔, JSON 스키마). Qwen은 발췌 ID로만 인용한다
+  const tag = (e: Evidence) => (e.kind === "작년 판" ? "작년 업무 안내, 같은 조항" : e.file.replace(/\.(hwpx?|xlsx|pdf)$/, ""));
+  const user =
+    `질문: ${body.question}\n\n근거 발췌 (모두 공개 문서):\n` +
+    evidence.map((e) => `[${e.eid}] (${tag(e)})\n${e.text}`).join("\n\n");
+  const system =
+    "너는 기초연금 담당 주무관이 지침을 해석하도록 돕는다. 아래 근거 발췌만 쓴다. 근거에 없는 내용은 쓰지 않는다. " +
+    "points의 각 문장마다 근거 발췌 ID(E1 같은 형식)를 cites에 넣는다. 파일 이름·쪽수는 쓰지 않는다. " +
+    "올해와 작년 판이 다르면 changed_from_last_year에 무엇이 어떻게 바뀌었는지 쓰고, 같거나 근거가 없으면 빈 문자열. " +
+    "수급 자격 결정은 하지 않고 근거 조항까지 설명한다. 근거가 모자라면 needs_human_check를 true로. JSON으로만 답한다.";
+  t0 = performance.now();
+  const sent = evidence.map((e) => ({ eid: e.eid, file: e.file, lines: e.lines, clause: e.clause }));
+  let ans: Awaited<ReturnType<typeof chatJson<AnswerJson>>>;
+  try {
+    ans = await chatJson<AnswerJson>({ kind: "answer", model: MODELS.answer, rulesVersion: rv, schemaName: "answer", schema: ANSWER_SCHEMA, system, user, excerpts: sent });
+  } catch {
+    ans = await chatJson<AnswerJson>({ kind: "answer", model: MODELS.answerFallback, rulesVersion: rv, schemaName: "answer", schema: ANSWER_SCHEMA, system, user, excerpts: sent });
+  }
+  t.answer = Math.round(performance.now() - t0);
+
+  // 5) 인용 검사: 모든 인용이 실제로 보낸 발췌 ID인가, 문장마다 인용이 있는가
+  const ids = new Set(evidence.map((e) => e.eid));
+  const points = ans.data.points.map((p) => {
+    const inline = [...p.text.matchAll(/\bE\d+\b/g)].map((m) => m[0]);
+    const cites = [...new Set([...p.cites, ...inline])];
+    const ok = cites.length > 0 && cites.every((c) => ids.has(c));
+    return { ...p, cites, citationOk: ok };
+  });
+
+  return json({
+    route: "external",
+    question: body.question,
+    model: ans.model,
+    conclusion: ans.data.conclusion,
+    points,
+    changedFromLastYear: ans.data.changed_from_last_year,
+    needsHumanCheck: ans.data.needs_human_check,
+    citation: { passed: points.filter((p) => p.citationOk).length, total: points.length },
+    evidence,
+    diffs,
+    rejected,
+    rerank: rerankInfo,
+    sentChars: user.length,
+    egressId: ans.egressId,
+    timings: t,
+  });
+}
+
+const startup = await refreshOCopy();
+console.log(`중계서버 relay: http://127.0.0.1:${RELAY_PORT} · 공개 사본 ${startup.files.length}건`);
+
+Bun.serve({
+  hostname: "127.0.0.1",
+  port: RELAY_PORT,
+  idleTimeout: 120,
+  routes: {
+    "/health": () => json({ ok: true }),
+    "/refresh": { POST: async () => json(await refreshOCopy()) },
+    "/rewrite": { POST: async (req) => handleRewrite(await req.json()) },
+    "/answer": { POST: async (req) => handleAnswer(await req.json()) },
+    "/librarian": {
+      POST: async (req) => {
+        const { question, rulesVersion } = (await req.json()) as { question: string; rulesVersion: RulesVersion };
+        if (gradeQuestion(question, rulesVersion).grade !== "O") return json({ error: "식별자가 있는 질문은 받지 않습니다" }, 422);
+        try {
+          return json(await librarianSearch(question));
+        } catch (e) {
+          return json({ error: String(e) }, 500);
+        }
+      },
+    },
+    "/egress": async () => json((await readEgress()).map(({ payload, ...r }) => ({ ...r, preview: payload.slice(0, 160) }))),
+  },
+  async fetch(req) {
+    const url = new URL(req.url);
+    if (url.pathname.startsWith("/qwen/")) return passthrough(req, url.pathname.slice("/qwen".length) + url.search, "n/a");
+    return new Response("not found", { status: 404 });
+  },
+});
+
