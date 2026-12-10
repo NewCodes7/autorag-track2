@@ -787,7 +787,12 @@
   }
 
   $("#ex-grid").innerHTML = EXAMPLES.map((x, i) => `<button class="ex-card" type="button" data-ex="${i}"><b>${esc(x.t)}</b><span>${mark(x.q)}</span></button>`).join("");
-  $("#ex-grid").addEventListener("click", (e) => { const b = e.target.closest("[data-ex]"); if (b && !cur) askStream(EXAMPLES[+b.dataset.ex].q); });
+  // 예시는 입력창에 넣기만 한다 (보내기는 Enter나 보내기 버튼으로)
+  function fillQuestion(q) {
+    ta.value = q; autosize(); setSend();
+    ta.focus(); ta.setSelectionRange(q.length, q.length);
+  }
+  $("#ex-grid").addEventListener("click", (e) => { const b = e.target.closest("[data-ex]"); if (b && !cur) fillQuestion(EXAMPLES[+b.dataset.ex].q); });
 
   function relatedHtml() {
     const rest = EXAMPLES.filter((x) => !asked.has(x.q));
@@ -862,7 +867,7 @@
       m.q(".flowt").setAttribute("aria-expanded", String(open));
     });
     m.q(".dry-cb").addEventListener("change", () => m.q(".dry").classList.toggle("hidden", !m.q(".dry-cb").checked || !m.q(".dry-list").innerHTML));
-    m.q(".related").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b && !cur) askStream(b.dataset.q); });
+    m.q(".related").addEventListener("click", (e) => { const b = e.target.closest("[data-q]"); if (b && !cur) fillQuestion(b.dataset.q); });
     follow = true;
     bump();
     return m;
