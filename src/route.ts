@@ -53,7 +53,7 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
 
   step("id", "run", "주민등록번호·전화번호·이름 규칙");
   const qg = gradeQuestion(question, rv);
-  const idDetail = qg.grade === "O" ? "식별자 없음 → O" : `${qg.hits.map((h) => h.ruleId).join(", ")} → S`;
+  const idDetail = qg.grade === "O" ? "식별자 없음 → 공개 질문" : `${qg.hits.map((h) => h.ruleId).join(", ")} → 민감 질문`;
   steps.push({ name: "질문 식별자 검사", detail: idDetail });
   step("id", qg.grade === "O" ? "done" : "stop", qg.grade === "O" ? idDetail : `${idDetail} · 질문을 밖으로 보내지 않음`);
   if (qg.grade !== "O") {
@@ -62,7 +62,7 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
     const naive = await naiveP;
     step("lite", "done", `원 질문만 · 발췌 ${naive.length}건 (BM25)`);
     step("grade", "done", `발췌 ${naive.length}건 모두 PC 안에서만`);
-    E("withheld", { items: naive });
+    E("withheld", { items: naive, open: 0 });
     skip(["source", "rerank", "clause", "answer", "cite"], "안 함 · 외부 호출 없음");
     // 내부 경로는 사내 로컬 AI 자리로 (연결 전이면 즉시 unconfigured)
     const local = await answerLocally(question, naive, signal);
@@ -94,9 +94,9 @@ export async function ask(question: string, emit?: Emit, signal?: AbortSignal) {
   step("grade", "run", "파일 등급표");
   const withheld = graded.filter((h) => h.grade !== "O");
   const candidates = graded.filter((h) => h.grade === "O");
-  steps.push({ name: "등급 조회", detail: `S·C·unknown ${withheld.length}건은 PC 패널로, O ${candidates.length}건만 남김` });
-  step("grade", "done", `S·unknown ${withheld.length}건 PC에 남김 · O ${candidates.length}건만 넘김`);
-  E("withheld", { items: withheld });
+  steps.push({ name: "등급 조회", detail: `공개 아닌 발췌(민감·기밀·확인 필요) ${withheld.length}건은 PC 패널로, 공개 ${candidates.length}건만 남김` });
+  step("grade", "done", `공개 아닌 발췌 ${withheld.length}건 PC에 남김 · 공개 ${candidates.length}건만 넘김`);
+  E("withheld", { items: withheld, open: candidates.length });
   const dryRun = dryRunOf(await naiveP);
   if (!candidates.length) {
     skip(["source", "rerank", "clause", "answer", "cite"], "안 함 · 보낼 공개 근거 없음");
