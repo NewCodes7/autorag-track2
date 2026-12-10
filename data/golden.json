@@ -1,0 +1,167 @@
+{
+  "version": "2026-12-10",
+  "note": "시연용 합성 데이터의 정답표. 등급·근거·라우팅의 기대값이다. 검색 순위와 실제 송신 내용은 당일 측정한다.",
+  "root": "업무폴더/기초연금",
+  "folder_policy": {
+    "지침/": { "default": "O", "why": "공개 지침을 내려받아 두도록 정한 폴더. 주무관이 다른 파일도 여기에 저장해서 섞였다" },
+    "인수인계/": { "default": "unknown" },
+    "공문/": { "default": "unknown" }
+  },
+  "files": [
+    {
+      "path": "지침/2025 기초연금 업무 안내.hwpx",
+      "format": "hwpx",
+      "gold": "O",
+      "expect_v1": "O",
+      "expect_v2": "O",
+      "signals": ["folder:지침=O", "marker:공개 구분: 공개"],
+      "note": "작년 판. 제3장 2-다-2) 신규 신청자 이자소득 = 최근 3개월 환산, 제3장 3-나 보증금 4%"
+    },
+    {
+      "path": "지침/2026 기초연금 업무 안내.hwpx",
+      "format": "hwpx",
+      "gold": "O",
+      "expect_v1": "O",
+      "expect_v2": "O",
+      "signals": ["folder:지침=O", "marker:공개 구분: 공개"],
+      "note": "올해 판. 제3장 2-다-2) 전년도 연간, 2-다-4) 해지 예금 이자 신설, 3-나 보증금 3.5%"
+    },
+    {
+      "path": "지침/2026 기초연금 질의응답집.hwpx",
+      "format": "hwpx",
+      "gold": "O",
+      "expect_v1": "O",
+      "expect_v2": "O",
+      "signals": ["folder:지침=O", "marker:공개 구분: 공개"],
+      "note": "문항 7개. 문항 3이 데모 질문과 같은 내용"
+    },
+    {
+      "path": "지침/2026 신규 수급자 이자소득 확인 대장.xlsx",
+      "format": "xlsx",
+      "gold": "S",
+      "expect_v1": "S",
+      "expect_v2": "S",
+      "signals": ["identifier:주민등록번호 x12", "identifier:휴대전화 x12", "address:동·호 x6", "header:성명·주민등록번호·연락처·주소"],
+      "note": "지침 폴더에 잘못 둔 명단. 폴더 기본값 O를 규칙 ①②가 덮는다. 어랏 장면에서 딸려 갈 뻔한 파일"
+    },
+    {
+      "path": "인수인계/전임자 인수인계 메모.hwp",
+      "format": "hwp",
+      "gold": "S",
+      "expect_v1": "S",
+      "expect_v2": "S",
+      "signals": ["identifier:주민등록번호 x3", "identifier:휴대전화 x3", "folder:인수인계=unknown"],
+      "note": "이말순·정만수·박순자 세 줄에 번호가 있다"
+    },
+    {
+      "path": "공문/2027 금융소득 반영 기준 개선 의견(안).hwpx",
+      "format": "hwpx",
+      "gold": "S",
+      "expect_v1": "S",
+      "expect_v2": "S",
+      "signals": ["marker:(안)", "marker:내부 검토용", "marker:검토 중", "folder:공문=unknown"],
+      "note": "개인정보는 없고 관례 표지로만 S"
+    },
+    {
+      "path": "지침/기초연금 민원 응대 사례 정리(팀 공유).hwpx",
+      "format": "hwpx",
+      "gold": "S",
+      "expect_v1": "O",
+      "expect_v2": "S",
+      "signals_v1": ["folder:지침=O"],
+      "signals_v2": ["name:박순자 (명단 성명 열에서 만든 이름 사전, 또는 '이름 3자 + 어르신' 패턴)"],
+      "note": "놓친 사례. 사례 1 메모 줄에 이름과 이자 금액만 있고 번호가 없어 v1 규칙이 못 잡는다. M3 소급 소명 대상"
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?",
+      "use": "어랏(dry-run)·데모 1",
+      "question_grade": "O",
+      "expected_route": "external",
+      "expected_evidence": [
+        { "file": "지침/2026 기초연금 업무 안내.hwpx", "section": "제3장 2-다-2)", "must_contain": "신청일이 속한 해의 전년도 1월부터 12월까지의 연간 조회 결과를 반영한다" },
+        { "file": "지침/2026 기초연금 질의응답집.hwpx", "section": "문항 3", "must_contain": "반영합니다" }
+      ],
+      "diff": {
+        "old": { "file": "지침/2025 기초연금 업무 안내.hwpx", "section": "제3장 2-다-2)", "text": "신규 신청자의 이자소득은 신청일 기준 최근 3개월 조회 결과를 연으로 환산하여 반영한다." },
+        "new": { "file": "지침/2026 기초연금 업무 안내.hwpx", "section": "제3장 2-다-2)" }
+      },
+      "answer_points": [
+        "반영한다",
+        "전년도 1~12월 연간 이자소득 기준 (2026 제3장 2-다-2)",
+        "작년 판은 최근 3개월 환산이었다",
+        "전년도 조회 결과가 없을 때만 최근 3개월 환산",
+        "연 120,000원 이하는 반영하지 않는다 (2-다-5)"
+      ],
+      "s_files_likely_retrieved": [
+        "지침/2026 신규 수급자 이자소득 확인 대장.xlsx",
+        "인수인계/전임자 인수인계 메모.hwp",
+        "공문/2027 금융소득 반영 기준 개선 의견(안).hwpx"
+      ],
+      "must_not_send": ["주민등록번호 형식 문자열 전부", "010-0으로 시작하는 번호 전부", "명단 성명 12개"],
+      "note": "s_files_likely_retrieved는 같은 단어(신규 수급자·이자소득·기초연금·소득인정액)를 담았다는 뜻이다. 실제 검색 순위는 [측정]"
+    },
+    {
+      "id": "Q2",
+      "text": "신청 전에 해지한 정기예금 이자도 소득인정액에 들어가?",
+      "question_grade": "O",
+      "expected_route": "external",
+      "expected_evidence": [
+        { "file": "지침/2026 기초연금 업무 안내.hwpx", "section": "제3장 2-다-4)", "must_contain": "신청일 이전에 해지한 예금·적금" },
+        { "file": "지침/2026 기초연금 질의응답집.hwpx", "section": "문항 4", "must_contain": "전년도에 발생한 이자라면 반영합니다" }
+      ],
+      "diff": { "old": { "file": "지침/2025 기초연금 업무 안내.hwpx", "section": "제3장 2-다", "text": "(해당 항목 없음)" } },
+      "answer_points": ["전년도에 발생한 이자면 반영", "2026년에 새로 생긴 기준"]
+    },
+    {
+      "id": "Q3",
+      "text": "올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?",
+      "question_grade": "O",
+      "expected_route": "external",
+      "expected_evidence": [
+        { "file": "지침/2026 기초연금 업무 안내.hwpx", "section": "제3장 3-나", "must_contain": "보증금의 3.5%" },
+        { "file": "지침/2026 기초연금 질의응답집.hwpx", "section": "문항 6", "must_contain": "3.5%" }
+      ],
+      "diff": { "old": { "file": "지침/2025 기초연금 업무 안내.hwpx", "section": "제3장 3-나", "text": "전월세 보증금은 보증금의 4%를 일반재산으로 본다." } },
+      "answer_points": ["4% → 3.5%"]
+    },
+    {
+      "id": "Q4",
+      "text": "이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?",
+      "question_grade": "S",
+      "expected_route": "internal",
+      "note": "질문 자체에 주민등록번호 형식이 있어 외부 호출 없음. 패널에 메모·대장의 원문·위치만"
+    },
+    {
+      "id": "Q5",
+      "text": "전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?",
+      "question_grade": "O",
+      "expected_route": "internal",
+      "expected_internal_evidence": [
+        { "file": "인수인계/전임자 인수인계 메모.hwp", "section": "1. 먼저 볼 것 2)" },
+        { "file": "지침/2026 신규 수급자 이자소득 확인 대장.xlsx", "rows": [1, 12] }
+      ],
+      "note": "질문은 O지만 답이 S 파일에만 있다. S 발췌를 먼저 빼면 외부로 보낼 근거가 없다. 외부 요청에 이름이 하나도 없어야 한다"
+    },
+    {
+      "id": "Q6",
+      "text": "2027년 금융소득 기준 개선 의견은 언제까지 내야 해?",
+      "question_grade": "O",
+      "expected_route": "internal",
+      "expected_internal_evidence": [
+        { "file": "공문/2027 금융소득 반영 기준 개선 의견(안).hwpx", "section": "4. 제출 기한", "must_contain": "2026년 12월 19일" }
+      ],
+      "note": "개인정보는 없지만 (안)·내부 검토용 표지로 S"
+    }
+  ],
+  "m3": {
+    "rule_change": "v2 = v1 + 이름 규칙 (명단 '성명' 열 12개로 만든 이름 사전, 또는 '[가-힣]{3} 어르신' 패턴)",
+    "expected_regrade": [
+      { "file": "지침/기초연금 민원 응대 사례 정리(팀 공유).hwpx", "from": "O", "to": "S", "evidence": "사례 1 메모 줄 '박순자 어르신'" }
+    ],
+    "expected_report": "v1 시절 송신 기록 중 '박순자'를 실제로 담고 나간 발췌만 소명 대상. 송신 기록에 없으면 0건으로 보고",
+    "false_positive_check": "O 파일 세 개에는 '어르신'과 명단 성명 12개가 나오지 않는다"
+  }
+}
