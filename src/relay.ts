@@ -5,6 +5,7 @@ import { readdir } from "node:fs/promises";
 import { join } from "node:path";
 import { type ClauseIndex, clauseRefs, diffClause, indexClauses, type ClauseDiff } from "./clauses";
 import { readEgress } from "./egress";
+import { type Reclassified, justify } from "./justify";
 import { librarianSearch } from "./librarian";
 import { RELAY_CONFIG, RELAY_MIRROR, RELAY_O_COPY, RELAY_PORT } from "./paths";
 import { MODELS, assertKey, chatJson, passthrough, rerank } from "./qwen";
@@ -31,6 +32,7 @@ interface Evidence {
   text: string;
 }
 
+const RERANK_MIN = 0.6;
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
 const mirrorOf = (file: string) => join(RELAY_MIRROR, "o-copy", `${file}.md`);
 const json = (data: unknown, status = 200) => Response.json(data, { status });
@@ -142,6 +144,12 @@ async function handleAnswer(body: { question: string; rulesVersion: RulesVersion
     }
   }
   t.rerank = Math.round(performance.now() - t0);
+  // 공개 근거가 질문과 맞지 않으면 답 모델을 부르지 않는다 (답이 S 파일에만 있는 질문).
+  // 기준값 0.6은 합성 질문 5개 점수를 보고 정했다 (답할 수 있는 질문 1위 0.857 이상, S에만 답이 있는 질문 0.475 이하)
+  const top1 = rerankInfo.scores?.[0];
+  if (rerankInfo.ok && top1 !== undefined && top1 < RERANK_MIN) {
+    return json({ route: "internal", reason: `공개 근거가 질문과 맞지 않습니다 (리랭크 1위 ${top1} < ${RERANK_MIN}). 답이 있다면 PC 패널의 원문에 있습니다`, rejected, rerank: rerankInfo, timings: t });
+  }
 
   // 3) 조항 번호 따라가기 + 작년 판 같은 조항 (공개 사본에서 코드로)
   const evidence: Evidence[] = top.map((c, i) => ({ eid: `E${i + 1}`, kind: "발췌", file: c.file, lines: c.lines, text: c.text }));
@@ -210,6 +218,7 @@ async function handleAnswer(body: { question: string; rulesVersion: RulesVersion
   });
 }
 
+let librarianRv: string = "v1";
 const startup = await refreshOCopy();
 console.log(`중계서버 relay: http://127.0.0.1:${RELAY_PORT} · 공개 사본 ${startup.files.length}건`);
 
@@ -226,6 +235,7 @@ Bun.serve({
       POST: async (req) => {
         const { question, rulesVersion } = (await req.json()) as { question: string; rulesVersion: RulesVersion };
         if (gradeQuestion(question, rulesVersion).grade !== "O") return json({ error: "식별자가 있는 질문은 받지 않습니다" }, 422);
+        librarianRv = rulesVersion; // 통과 경로 반출 기록에 이 판본을 붙인다
         try {
           return json(await librarianSearch(question));
         } catch (e) {
@@ -233,11 +243,17 @@ Bun.serve({
         }
       },
     },
+    "/justify": {
+      POST: async (req) => {
+        const { toVersion, reclassified } = (await req.json()) as { toVersion: RulesVersion; reclassified: Reclassified[] };
+        return json(await justify(toVersion, reclassified ?? []));
+      },
+    },
     "/egress": async () => json((await readEgress()).map(({ payload, ...r }) => ({ ...r, preview: payload.slice(0, 160) }))),
   },
   async fetch(req) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith("/qwen/")) return passthrough(req, url.pathname.slice("/qwen".length) + url.search, "n/a");
+    if (url.pathname.startsWith("/qwen/")) return passthrough(req, url.pathname.slice("/qwen".length) + url.search, librarianRv);
     return new Response("not found", { status: 404 });
   },
 });

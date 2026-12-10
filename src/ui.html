@@ -109,6 +109,12 @@
     </table>
   </section>
 
+  <section id="justify" class="relay hidden">
+    <h2>소급 소명 <span class="muted">중계서버 · 규칙이 바뀌면 지난 반출 기록을 새 규칙으로 다시 봄 · 문장은 코드가 만듦</span></h2>
+    <p id="justify-line" style="font-size:15px; margin:0 0 10px"></p>
+    <table><thead><tr><th>반출 시각</th><th>종류</th><th>모델</th><th>당시 규칙</th><th>새로 걸린 문자열</th><th>근거</th></tr></thead><tbody id="justify-rows"></tbody></table>
+  </section>
+
   <section id="egress" class="relay">
     <h2>반출 기록 egress.jsonl <span class="muted">중계서버 · 기관 단위 기록 (개인 평가용 아님)</span>
       <button style="margin-left:auto" id="eg-refresh">새로고침</button></h2>
@@ -168,6 +174,13 @@
       (a.rejected.length ? `<div class="muted">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
   }
 
+  function renderJustify(j) {
+    $("#justify").classList.remove("hidden");
+    $("#justify-line").textContent = j.line;
+    $("#justify-rows").innerHTML = j.affected.map((a) => `<tr><td>${new Date(a.t).toLocaleTimeString("ko-KR")}</td><td>${esc(a.kind)}</td><td>${esc(a.model)}</td><td>${esc(a.rulesVersion)}</td><td>${a.hits.map((h) => `<code>${esc(h.ruleId)}</code> ${esc(h.sample)}`).join(" ")}</td><td class="muted">${esc(a.hits[0]?.basis)}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">해당 없음</td></tr>';
+    $("#justify").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
   async function loadGrades() { renderGrades(await (await fetch("/api/grades")).json()); }
   async function loadEgress() {
     const rows = await (await fetch("/api/egress")).json();
@@ -203,7 +216,9 @@
   document.querySelectorAll("[data-rules]").forEach((b) => b.addEventListener("click", async () => {
     document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = true));
     previous = await (await fetch("/api/grades")).json();
-    renderGrades(await post("/api/grades", { rules: b.dataset.rules }));
+    const g = await post("/api/grades", { rules: b.dataset.rules });
+    renderGrades(g);
+    if (g.justification && !g.justification.error) renderJustify(g.justification);
     document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = false));
   }));
   $("#eg-refresh").addEventListener("click", loadEgress);
