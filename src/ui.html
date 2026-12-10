@@ -483,7 +483,7 @@
     const evLabel = (e) => `${e.kind} · ${e.file}${e.clause ? ` · ${e.clause}` : ""} · ${loc(e.lines)}`;
     const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`;
     const inlineCites = (t) => esc(t).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
-    $("#relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">질문+발췌 ${fmt(a.sentChars)}자</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
+    $("#relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">보낸 글자 ${fmt(a.sentChars)}자 (지시문 포함)</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
 
     // 1) 결론
     const c = String(a.conclusion ?? "");

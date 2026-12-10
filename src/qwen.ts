@@ -57,7 +57,7 @@ export async function chatJson<T>(a: ChatJsonArgs): Promise<{ data: T; ms: numbe
   });
   if (!res.ok) throw new Error(`Qwen ${a.model} ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const j = (await res.json()) as { choices: { message: { content: string } }[] };
-  return { data: JSON.parse(j.choices[0]!.message.content) as T, ms: Math.round(performance.now() - t0), egressId: rec.id, model: a.model };
+  return { data: JSON.parse(j.choices[0]!.message.content) as T, ms: Math.round(performance.now() - t0), egressId: rec.id, chars: rec.chars, model: a.model };
 }
 
 export async function rerank(query: string, docs: { eid: string; text: string; file: string; lines?: [number, number] }[], topN: number, rulesVersion: string) {

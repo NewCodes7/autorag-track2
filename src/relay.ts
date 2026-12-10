@@ -212,7 +212,7 @@ async function handleAnswer(body: { question: string; rulesVersion: RulesVersion
     diffs,
     rejected,
     rerank: rerankInfo,
-    sentChars: user.length,
+    sentChars: ans.chars, // 반출 기록 egress.jsonl의 글자 수와 같은 값 (지시문 포함)
     egressId: ans.egressId,
     timings: t,
   });
