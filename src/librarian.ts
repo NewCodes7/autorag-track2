@@ -24,10 +24,15 @@ async function getAgent(): Promise<AutoRAGAgent> {
   await writeLibrarianConfig();
   const cfg = resolveConfig({ flags: { config: LIBRARIAN_CONFIG }, env: process.env });
   const model = await resolveModel(cfg);
+  const apiKey = process.env.DASHSCOPE_API_KEY;
+  const opts = buildAgentOptions(cfg);
+  // 판단 모델(sLLM)은 CLI가 따로 풀어서 넘긴다 (resolveSllmDecisionModel은 SDK에 없음). 같은 방식으로 직접 넘긴다
+  const sllmModel = await resolveModel({ ...cfg, model: cfg.jev!.sllm!.model! });
   agent = new AutoRAGAgent({
-    ...buildAgentOptions(cfg),
+    ...opts,
+    jev: { ...opts.jev, sllm: { model: sllmModel, apiKey } },
     model,
-    apiKey: process.env.DASHSCOPE_API_KEY,
+    apiKey,
     thinking: { fast: "off", final: "off" },
   });
   return agent;

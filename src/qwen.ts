@@ -84,9 +84,18 @@ export async function rerank(query: string, docs: { eid: string; text: string; f
 
 /** 사서 루프용 통과 경로: AutoRAG Agent의 Qwen 호출을 그대로 넘기고 반출 기록에 남긴다 */
 export async function passthrough(req: Request, path: string, rulesVersion: string): Promise<Response> {
-  const body = await req.text();
+  let body = await req.text();
   let model = "?";
-  try { model = (JSON.parse(body) as { model?: string }).model ?? "?"; } catch {}
+  try {
+    const j = JSON.parse(body) as { model?: string; enable_thinking?: boolean; reasoning_effort?: string };
+    model = j.model ?? "?";
+    // 사서 루프 본 루프는 SDK thinking 옵션으로도 enable_thinking: true를 보낸다 (12-10 확인). 중계서버가 끄고 보낸다
+    if (j.enable_thinking !== false) {
+      j.enable_thinking = false;
+      delete j.reasoning_effort;
+      body = JSON.stringify(j);
+    }
+  } catch {}
   await logEgress({ kind: "librarian", model, endpoint: path, rulesVersion, payload: body, excerpts: [] });
   const headers = new Headers(req.headers);
   headers.delete("host");
