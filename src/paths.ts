@@ -18,7 +18,7 @@ export const RELAY_CONFIG = join(WORK, "relay", "config.json");
 export const RELAY_MIRROR = join(WORK, "relay", "ws", ".autorag", "minsync", "files");
 export const EGRESS = join(WORK, "relay", "egress.jsonl");
 
-export const PC_PORT = 3000;
+export const PC_PORT = Number(process.env.PC_PORT ?? 3000); // 화면 작업용으로 따로 띄울 때 PC_PORT=3001
 export const RELAY_PORT = 18787; // 8787은 다른 앱이 쓰고 있다
 export const RELAY_URL = `http://127.0.0.1:${RELAY_PORT}`;
 
