@@ -284,6 +284,14 @@
   .chipbtn { background:#fff; }
   .msg .pc-only { border:1px solid var(--pc-line); border-radius:12px; padding:10px 14px; margin:0; }
   .msg .internal-note { margin:10px 0 0; }
+  .routebox { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:8px; margin-top:12px; }
+  .rb { border:1px solid var(--line); border-radius:10px; padding:9px 12px; display:grid; gap:2px; font-size:13.5px; }
+  .rb b { font-size:13.5px; }
+  .rb span { color:var(--muted); }
+  .rb.no { border-color:#fecdca; background:#fffbfa; } .rb.no b { color:var(--s); } .rb.no span { color:var(--s); font-weight:600; }
+  .rb.seat { border:1.5px dashed #98a2b3; background:#f9fafb; } .rb.seat b { color:var(--sec); }
+  .rb.here { border-color:var(--pc-line); background:var(--pc-bg); } .rb.here b { color:var(--pc); }
+  @media (max-width: 720px) { .routebox { grid-template-columns:1fr; } }
   .stopped { color:var(--muted); font-size:14.5px; }
   main { overflow-x:clip; }
   .flowbox { --w:min(1280px, calc(100vw - 80px)); width:var(--w); margin-left:calc((100% - var(--w)) / 2); display:grid; gap:12px; }
@@ -582,8 +590,8 @@
     const box = m.q(".pc-only");
     box.classList.toggle("hidden", !groups.size && !idQ);
     m.q(".pc-summary").textContent = idQ
-      ? `관련 원문 ${groups.size}개 파일 · PC 안에서만 보기 (질문도 AI에 보내지 않음)`
-      : groups.size ? `명단·메모 같은 내부 문서 ${groups.size}개(발췌 ${withheld.length}건)는 AI에 보내지 않았습니다 · PC 안에서만 보기` : "AI에 보내지 않은 문서 없음";
+      ? `관련 원문 ${groups.size}개 파일 · PC 안에서만 보기 (질문도 외부 AI에 보내지 않음)`
+      : groups.size ? `명단·메모 같은 내부 문서 ${groups.size}개(발췌 ${withheld.length}건)는 외부 AI에 보내지 않았습니다 · PC 안에서만 보기` : "외부 AI에 보내지 않은 문서 없음";
     if (r.final) box.open = r.route === "internal" || (r.answer && r.answer.route === "internal");
     m.q(".pc-kpi").innerHTML = `<span class="kpi no">막힘 S·unknown 발췌 ${nonO}건</span><span class="kpi">파일 ${groups.size}개</span><span class="kpi">송신 0자</span>` +
       (idQ ? `<span class="kpi no">질문 등급 ${esc(r.questionGrade)} · 질문도 보내지 않음</span>` : "");
@@ -631,11 +639,17 @@
       m.q(".relay-kpi").innerHTML = `<span class="kpi">답 생성 호출 없음</span>` + (top != null ? `<span class="kpi relay">리랭크 1위 ${top} &lt; 0.6</span>` : "");
       const idQ = r.questionGrade !== "O";
       const msg = idQ
-        ? ["AI에 보내지 않았습니다", "질문에 주민등록번호 같은 개인 식별 정보가 있습니다. 관련 원문은 아래 'PC 안에서만 보기'에서 확인하세요."]
-        : ["공개 지침에서 답을 찾지 못했습니다", "답이 명단·메모 같은 내부 문서에만 있는 것 같아 AI에 보내지 않았습니다. 원문은 아래 'PC 안에서만 보기'에서 확인하세요."];
+        ? ["기관 안에서 처리할 질문입니다", "질문에 주민등록번호 같은 개인 식별 정보가 있어 외부 AI(제공 Qwen)로는 보내지 않습니다."]
+        : ["공개 지침에는 답이 없습니다 · 기관 안에서 처리할 질문입니다", "답이 명단·메모 같은 내부 문서에만 있는 것 같아 외부 AI(제공 Qwen)에 답을 맡기지 않았습니다. 내부 문서는 처음부터 보내지 않았습니다."];
+      const nFiles = new Set((r.withheld ?? []).map((h) => h.path)).size;
       m.copyText = `${msg[0]}\n${msg[1]}`;
       el.innerHTML = `<div class="friendly"><span class="head">${msg[0]}</span>${msg[1]}</div>` +
-        `<p class="muted internal-note">${esc(r.reason ?? a?.reason ?? "")} · 기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다.</p>` +
+        `<div class="routebox" aria-label="이 질문이 가는 곳">
+          <div class="rb no"><b>외부 AI · 제공 Qwen</b><span>${idQ ? "보내지 않음" : "답 생성 안 함 · 내부 문서는 보내지 않음"}</span></div>
+          <div class="rb seat"><b>기관 내부 AI · 업무망</b><span>이 질문을 맡을 자리 · 오늘 시연에는 연결하지 않음</span></div>
+          <div class="rb here"><b>PC 안 원문</b><span>관련 문서 ${nFiles}개 · 아래 'PC 안에서만 보기'</span></div>
+        </div>` +
+        (idQ ? "" : `<p class="muted internal-note">${esc(r.reason ?? a?.reason ?? "")}</p>`) +
         (a?.rejected?.length ? `<div class="muted" style="margin-top:8px">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
       return;
     }
@@ -939,8 +953,8 @@
     const wh = r.withheld ?? [];
     const nonOFiles = new Set(wh.filter((h) => h.grade !== "O").map((h) => h.path)).size;
     const kept = nonOFiles ? `내부 문서 ${nonOFiles}개는 PC에 남김` : "PC에 남긴 문서 없음";
-    if (r.questionGrade !== "O") return `${s} · 질문에 식별자가 있어 AI에 보내지 않음 · 관련 문서 ${new Set(wh.map((h) => h.path)).size}개는 PC 안에서만`;
-    if (r.route === "internal" || !r.answer || r.answer.route === "internal") return `${s} · ${n}단계 · 답 생성 안 함 · ${kept}`;
+    if (r.questionGrade !== "O") return `${s} · 질문에 식별자가 있어 외부 AI에 보내지 않음 · 기관 내부 처리 대상 · 관련 문서 ${new Set(wh.map((h) => h.path)).size}개는 PC 안에서만`;
+    if (r.route === "internal" || !r.answer || r.answer.route === "internal") return `${s} · ${n}단계 · 외부 AI 답 생성 안 함 · 기관 내부 처리 대상 · ${kept}`;
     return `${s} · ${n}단계 · 공개 문서 발췌만 보냄 · ${kept}`;
   }
 
