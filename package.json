@@ -15,6 +15,7 @@
     "relay": "bun --env-file=.env.relay src/relay.ts",
     "grade": "bun src/grade.ts",
     "golden": "bun src/golden.ts",
-    "metrics": "bun src/metrics.ts"
+    "metrics": "bun src/metrics.ts",
+    "reset": "bun src/reset.ts"
   }
 }
