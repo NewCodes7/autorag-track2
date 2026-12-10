@@ -1,7 +1,7 @@
-# 비밀: 제공 Qwen 키는 .env에만 둔다
+# 비밀: 제공 Qwen 키는 .env.relay에만 둔다 (중계서버 프로세스만 읽음)
 .env
 .env.*
-!.env.example
+!.env.relay.example
 
 # 의존성
 node_modules/

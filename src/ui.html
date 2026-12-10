@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>섞인 업무 폴더로 지침 묻기</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --text:#1d2330; --muted:#667085;
+    --o:#0f7b55; --o-bg:#e3f5ec; --s:#b42318; --s-bg:#fdecea; --u:#8a5a00; --u-bg:#fdf3d8; --c:#5b21b6; --c-bg:#efe7fd; --relay:#4b3fb5; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; background:var(--bg); color:var(--text); font-size:15px; }
+  header { padding:18px 28px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; }
+  header h1 { font-size:19px; margin:0; font-weight:600; }
+  header .zone { font-size:12px; padding:3px 9px; border-radius:99px; background:#e8f1ff; color:#1f4fbf; }
+  main { padding:20px 28px; display:grid; gap:18px; max-width:1280px; }
+  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  section h2 { font-size:15px; margin:0 0 12px; font-weight:600; display:flex; gap:10px; align-items:center; }
+  .muted { color:var(--muted); font-size:13px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--muted); font-weight:500; font-size:12px; }
+  .g { display:inline-block; min-width:62px; text-align:center; padding:2px 8px; border-radius:6px; font-weight:600; font-size:13px; }
+  .g-O { background:var(--o-bg); color:var(--o); } .g-S { background:var(--s-bg); color:var(--s); }
+  .g-unknown { background:var(--u-bg); color:var(--u); } .g-C { background:var(--c-bg); color:var(--c); }
+  .reason { font-size:12.5px; color:#344054; margin:1px 0; }
+  .reason code { background:#f2f4f7; padding:0 4px; border-radius:4px; font-size:12px; }
+  button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
+  button.primary { background:#1f4fbf; color:#fff; border-color:#1f4fbf; }
+  button:disabled { opacity:.5; cursor:default; }
+  .changed { outline:2px solid #f79009; outline-offset:-2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>섞인 업무 폴더로 지침 묻기 · 공개분만 AI로</h1>
+  <span class="zone">주무관 PC · 업무망 · API 키 없음</span>
+</header>
+<main>
+  <section id="grades">
+    <h2>파일 등급 <span class="muted" id="grades-meta"></span>
+      <span style="margin-left:auto; display:flex; gap:6px">
+        <button data-rules="v1">규칙 v1로 판정</button>
+        <button data-rules="v2">규칙 v2로 다시 판정</button>
+      </span>
+    </h2>
+    <table>
+      <thead><tr><th style="width:34%">파일 (업무폴더/기초연금)</th><th style="width:9%">등급</th><th>근거 (규칙 · 조항 · 사본 줄)</th></tr></thead>
+      <tbody id="grade-rows"><tr><td colspan="3" class="muted">불러오는 중…</td></tr></tbody>
+    </table>
+  </section>
+</main>
+<script type="module">
+  const $ = (s) => document.querySelector(s);
+  const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const label = { O: "O 공개", S: "S 민감", C: "C 기밀", unknown: "확인 필요" };
+  let previous = null;
+
+  function renderGrades(g) {
+    if (!g) { $("#grade-rows").innerHTML = '<tr><td colspan="3" class="muted">아직 판정하지 않았습니다.</td></tr>'; return; }
+    $("#grades-meta").textContent = `규칙 ${g.rulesVersion} · ${new Date(g.generatedAt).toLocaleTimeString("ko-KR")}${g.ms != null ? ` · ${g.ms}ms` : ""}`;
+    $("#grade-rows").innerHTML = g.files.map((f) => {
+      const before = previous?.files.find((p) => p.path === f.path)?.grade;
+      const changed = before && before !== f.grade;
+      const reasons = f.reasons.map((r) => `<div class="reason"><code>${esc(r.ruleId)}</code>${r.count > 1 ? ` ×${r.count}` : ""} · ${esc(r.basis)}${r.lines?.length ? ` · 줄 ${r.lines.join(", ")}` : ""}${r.sample ? ` · <span class="muted">${esc(r.sample)}</span>` : ""}</div>`).join("");
+      return `<tr class="${changed ? "changed" : ""}"><td>${esc(f.path)}</td><td><span class="g g-${f.grade}">${label[f.grade]}</span>${changed ? `<div class="muted">이전 ${before}</div>` : ""}</td><td>${reasons}</td></tr>`;
+    }).join("");
+  }
+
+  async function load() { renderGrades(await (await fetch("/api/grades")).json()); }
+
+  document.querySelectorAll("[data-rules]").forEach((b) => b.addEventListener("click", async () => {
+    document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = true));
+    previous = await (await fetch("/api/grades")).json();
+    const g = await (await fetch("/api/grades", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ rules: b.dataset.rules }) })).json();
+    renderGrades(g);
+    document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = false));
+  }));
+
+  load();
+</script>
+</body>
+</html>
