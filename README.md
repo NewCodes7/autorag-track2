@@ -40,19 +40,16 @@
 
 ### 왜 지금인가: 정책은 정해졌고, 집행하는 층이 비어 있다
 
+![정책은 정해졌고, 조각을 나눠 보낼 층만 비어 있다](docs/images/slide-policy.png)
+
+- **정해진 것:** N2SF는 외부 AI에 O만 · 국정원 가이드북은 상용 AI를 DMZ 중계서버로 · 범정부 AI 공통기반은 업무망 안 내부 AI
+- **비어 있는 것:** 등급은 시스템 단위인데 RAG는 등급이 다른 조각을 한 요청에 섞는다 → 조각마다 어디로 보낼지 정하는 층
+- **가져올개의 짝:** C·S·O → 파일 등급 판정 · DMZ 중계서버 → 출처 대조·반출 기록 · 내부 AI → 사내 로컬 AI 자리
+- **출처 (모두 보도 기준 2차, 원문 미확인):**
+  - N2SF: [디지털데일리](https://www.ddaily.co.kr/page/view/2025012316455942967), [바이라인](https://byline.network/2026/09/18-635/) · 가이드북: [CIO](https://www.cio.com/article/4103809/), [요약](https://maily.so/nnsp/posts/wjzdpq65z3p) · 공통기반: [바이라인](https://byline.network/2025/11/25-512/), [지디넷](https://zdnet.co.kr/view/?no=20260908160644)
+  - 61.0% 등급분류·문서태깅: [바이라인 설문](https://byline.network/2026/10/21-622/) · 59% 보안지침 적용: [브런치](https://brunch.co.kr/@ainote/175) · 67.5% 외부망 AI: [AI매터스](https://aimatters.co.kr/news-report/ai-report/32558/) · 서울시 18.3%: [뉴데일리](https://www.newdaily.co.kr/site/data/html/2026/10/14/2026101400145.html)
+
 ![현 문제: 개인 AI를 사용하며 보안 판단은 혼자 져야 한다](docs/images/slide-shadow-ai.png)
-
-> 모두 보도 기준(2차 출처), 원문 미확인
-
-- **정해진 것**
-  - **N2SF (국가 망 보안체계):** C·S·O 3등급, 외부 생성형 AI에는 O만. 2025-09 시행, 2027년 실태평가부터 점검 ([디지털데일리](https://www.ddaily.co.kr/page/view/2025012316455942967), [바이라인](https://byline.network/2026/09/18-635/))
-  - **국정원 AI 보안 가이드북 (2025-12):** 상용 AI API는 DMZ 중계서버를 두고 연계, 입·출력 필터링 ([CIO](https://www.cio.com/article/4103809/), [요약](https://maily.so/nnsp/posts/wjzdpq65z3p))
-  - **사내 AI 도입:** 범정부 AI 공통기반, 2026-03 정식, 중앙·지방정부로 확대 ([바이라인](https://byline.network/2025/11/25-512/), [지디넷](https://zdnet.co.kr/view/?no=20260908160644))
-- **비어 있는 것**
-  - **문서 등급 태깅:** 기관이 강화할 영역 1위 61.0% ([바이라인](https://byline.network/2026/10/21-622/))
-  - **보안지침 적용:** AI 도입 장애 요인 59% ([브런치](https://brunch.co.kr/@ainote/175))
-  - **공식 경로:** 공무원 67.5%가 외부망에서 AI 사용, 서울시 자체 AI 이용률 18.3% ([AI매터스](https://aimatters.co.kr/news-report/ai-report/32558/), [뉴데일리](https://www.newdaily.co.kr/site/data/html/2026/10/14/2026101400145.html))
-- **가져올개의 자리:** N2SF 등급은 시스템 단위인데 RAG는 서로 다른 등급의 조각을 한 요청에 섞는다 → 그 흐름 안에서 "이 조각을 어디로 보낼지" 정하는 층
 
 ## 어떻게 동작하나
 
