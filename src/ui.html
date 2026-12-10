@@ -5,134 +5,298 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>섞인 업무 폴더로 지침 묻기</title>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --text:#1d2330; --muted:#667085;
-    --o:#0f7b55; --o-bg:#e3f5ec; --s:#b42318; --s-bg:#fdecea; --u:#8a5a00; --u-bg:#fdf3d8; --c:#5b21b6; --c-bg:#efe7fd;
-    --pc:#1f4fbf; --pc-bg:#e8f1ff; --relay:#4b3fb5; --relay-bg:#efedfd; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: -apple-system, "Apple SD Gothic Neo", "Pretendard", sans-serif; background:var(--bg); color:var(--text); font-size:15px; }
-  header { padding:16px 28px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; }
-  header h1 { font-size:19px; margin:0; font-weight:600; }
-  .zone { font-size:12px; padding:3px 9px; border-radius:99px; }
-  .zone.pc { background:var(--pc-bg); color:var(--pc); } .zone.relay { background:var(--relay-bg); color:var(--relay); }
-  main { padding:18px 28px 60px; display:grid; gap:16px; max-width:1360px; }
-  section { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
-  section.relay { border-color:#cfc9f5; }
-  section h2 { font-size:15px; margin:0 0 12px; font-weight:600; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  :root {
+    --bg:#f3f4f6; --card:#fff; --line:#e4e7ec; --text:#101828; --text2:#344054; --muted:#5d6676;
+    --o:#067647; --o-bg:#dcfae6; --s:#b42318; --s-bg:#fee4e2; --u:#93370d; --u-bg:#fef0c7; --c:#5b21b6; --c-bg:#ede9fe;
+    --pc:#1d4ed8; --pc-bg:#eef4ff; --pc-line:#b8cdf8;
+    --relay:#5b3fc4; --relay-bg:#f4f1fe; --relay-line:#cfc4f6;
+    --sec:#1f2937; --amber:#dc6803; --amber-bg:#fffaeb;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system, "Apple SD Gothic Neo", "Malgun Gothic", "Pretendard", sans-serif; background:var(--bg); color:var(--text); font-size:15px; line-height:1.5; }
+  header { position:sticky; top:0; z-index:5; padding:10px 24px; background:var(--card); border-bottom:1px solid var(--line); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  header h1 { font-size:19px; margin:0; font-weight:700; letter-spacing:-0.2px; }
+  header .sub { font-size:12.5px; color:var(--muted); }
+  .legend { margin-left:auto; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .zone { font-size:12.5px; font-weight:600; padding:4px 10px; border-radius:99px; border:1px solid transparent; white-space:nowrap; }
+  .zone.pc { background:var(--pc-bg); color:var(--pc); border-color:var(--pc-line); }
+  .zone.relay { background:var(--relay-bg); color:var(--relay); border-color:var(--relay-line); }
+  .zone.rules { background:#f2f4f7; color:var(--sec); border-color:#d0d5dd; }
+  main { padding:14px 24px 64px; display:grid; gap:14px; max-width:1480px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  .card.pc-zone { border-color:var(--pc-line); border-top:4px solid var(--pc); }
+  .card.relay-zone { border-color:var(--relay-line); border-top:4px solid var(--relay); }
+  h2 { font-size:16px; margin:0 0 10px; font-weight:700; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  h2 .note { font-size:12.5px; font-weight:500; color:var(--muted); }
+  .tag { display:inline-block; font-size:11.5px; font-weight:700; padding:2px 7px; border-radius:5px; letter-spacing:0.2px; white-space:nowrap; }
+  .tag.pc { background:var(--pc); color:#fff; } .tag.relay { background:var(--relay); color:#fff; } .tag.sec { background:var(--sec); color:#fff; }
+  .tag.block { background:var(--s); color:#fff; } .tag.hold { background:#475467; color:#fff; } .tag.dryt { background:#fff; color:var(--s); border:1.5px solid var(--s); }
   .muted { color:var(--muted); font-size:13px; }
   table { width:100%; border-collapse:collapse; font-size:14px; }
   th, td { text-align:left; padding:7px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
-  th { color:var(--muted); font-weight:500; font-size:12px; }
-  .g { display:inline-block; min-width:58px; text-align:center; padding:2px 7px; border-radius:6px; font-weight:600; font-size:12.5px; }
+  th { color:var(--muted); font-weight:600; font-size:12.5px; background:#f9fafb; }
+  .g { display:inline-block; min-width:64px; text-align:center; padding:2px 8px; border-radius:6px; font-weight:700; font-size:12.5px; white-space:nowrap; }
   .g-O { background:var(--o-bg); color:var(--o); } .g-S { background:var(--s-bg); color:var(--s); }
   .g-unknown { background:var(--u-bg); color:var(--u); } .g-C { background:var(--c-bg); color:var(--c); }
-  .reason { font-size:12.5px; color:#344054; margin:1px 0; }
-  code { background:#f2f4f7; padding:0 4px; border-radius:4px; font-size:12px; }
-  button { font:inherit; font-size:13px; padding:6px 12px; border-radius:8px; border:1px solid var(--line); background:#fff; cursor:pointer; }
-  button.primary { background:var(--pc); color:#fff; border-color:var(--pc); }
-  button.lib { background:var(--relay); color:#fff; border-color:var(--relay); }
-  button:disabled { opacity:.5; cursor:default; }
-  .changed { outline:2px solid #f79009; outline-offset:-2px; }
-  textarea { width:100%; font:inherit; font-size:16px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; resize:vertical; }
-  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:8px; }
-  .steps { display:flex; gap:6px; flex-wrap:wrap; }
-  .step { font-size:12.5px; padding:5px 9px; border-radius:8px; background:#f2f4f7; }
-  .step b { font-weight:600; } .step .ms { color:var(--muted); }
-  .cols { display:grid; grid-template-columns: 1fr 1.35fr; gap:16px; }
-  .ex { border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:6px 0; font-size:13px; }
-  .ex .head { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .ex pre { white-space:pre-wrap; margin:6px 0 0; font-family:inherit; font-size:12.5px; color:#344054; max-height:120px; overflow:auto; background:#fafbfc; padding:6px 8px; border-radius:6px; }
-  .answer { font-size:15.5px; line-height:1.6; }
-  .concl { font-size:16px; font-weight:600; margin:0 0 8px; }
-  .pt { margin:4px 0; }
-  .cite { display:inline-block; font-size:11.5px; padding:0 6px; margin-left:3px; border-radius:99px; background:var(--relay-bg); color:var(--relay); cursor:help; }
-  .bad { background:var(--s-bg); color:var(--s); }
-  .diff { font-size:13px; border:1px solid #f4d7a6; background:#fffaf0; border-radius:8px; padding:8px 10px; margin:6px 0; }
-  .diff .old { color:var(--s); } .diff .new { color:var(--o); }
-  .kpi { display:inline-block; font-size:12.5px; padding:3px 8px; border-radius:6px; background:#f2f4f7; margin-right:4px; }
-  .dry { border:2px dashed var(--s); background:#fff7f6; }
-  .hidden { display:none; }
-  .busy { display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--pc-bg); color:var(--pc); font-size:14px; }
+  .reason { font-size:13px; color:var(--text2); margin:1px 0; }
+  code { font-family:var(--mono); background:#f2f4f7; padding:0 4px; border-radius:4px; font-size:12px; }
+  button { font:inherit; font-size:13.5px; padding:6px 12px; border-radius:8px; border:1px solid #d0d5dd; background:#fff; color:var(--text); cursor:pointer; }
+  button:hover:not(:disabled) { background:#f9fafb; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible, summary:focus-visible { outline:3px solid #f79009; outline-offset:2px; }
+  button.primary { background:var(--pc); color:#fff; border-color:var(--pc); font-weight:700; font-size:16px; padding:10px 22px; }
+  button.primary:hover:not(:disabled) { background:#1e40af; }
+  button.lib { background:var(--relay); color:#fff; border-color:var(--relay); font-weight:600; padding:8px 14px; }
+  button.lib:hover:not(:disabled) { background:#4c32ad; }
+  button.sec { background:var(--sec); color:#fff; border-color:var(--sec); font-weight:600; }
+  button.sec:hover:not(:disabled) { background:#111827; }
+  button:disabled { opacity:.55; cursor:not-allowed; }
+  textarea { width:100%; font:inherit; font-size:18px; line-height:1.45; padding:10px 12px; border:1.5px solid var(--pc-line); border-radius:8px; resize:vertical; color:var(--text); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .hidden { display:none !important; }
+  section, .officer, .cols { scroll-margin-top:76px; }
+  .notice { margin:0 0 10px; padding:8px 12px; border-radius:8px; background:var(--amber-bg); border:1px solid #fedf89; font-size:14px; color:#7a2e0e; }
+
+  /* 묻기 */
+  .askbar { display:flex; gap:10px; align-items:stretch; }
+  .askbar textarea { flex:1; }
+  .ex-row { margin-top:8px; }
+  .ex-row button { font-size:13px; padding:4px 10px; border-radius:99px; }
+  .drybox { margin-left:auto; display:flex; align-items:center; gap:6px; font-size:13.5px; padding:4px 10px; border:1.5px dashed #f04438; border-radius:8px; color:var(--s); background:#fff; cursor:pointer; }
+  .drybox input { width:16px; height:16px; accent-color:var(--s); }
+
+  /* 처리 흐름: 두 줄(PC / 중계서버) 사이가 반출 경계 */
+  .lanes { display:grid; grid-template-columns:112px repeat(9, minmax(0, 1fr)); grid-template-rows:auto 26px auto; column-gap:6px; }
+  .lane-bg { grid-column:1 / -1; border-radius:10px; }
+  .lane-bg.pc { grid-row:1; background:var(--pc-bg); border:1px solid var(--pc-line); }
+  .lane-bg.relay { grid-row:3; background:var(--relay-bg); border:1px solid var(--relay-line); }
+  .lane-label { grid-column:1; padding:10px 0 10px 12px; font-size:13px; font-weight:700; line-height:1.3; align-self:center; z-index:1; }
+  .lane-label small { display:block; font-weight:500; font-size:11.5px; }
+  .lane-label.pc { grid-row:1; color:var(--pc); } .lane-label.relay { grid-row:3; color:var(--relay); }
+  .edge { grid-column:1 / -1; grid-row:2; align-self:center; border-top:2px dashed #667085; position:relative; }
+  .edge span { position:absolute; left:12px; top:-11px; background:var(--card); padding:0 8px; font-size:12px; font-weight:700; color:#475467; }
+  .st { z-index:1; margin:6px 0; padding:5px 8px; border-radius:8px; background:#fff; border:1px solid var(--line); min-height:66px; font-size:12.5px; line-height:1.35; color:var(--text2); }
+  .st .n { font-size:11px; font-weight:700; color:var(--muted); }
+  .st .nm { font-size:13.5px; font-weight:700; color:var(--text); }
+  .st .dt { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .st .ms { font-variant-numeric:tabular-nums; color:var(--muted); font-size:11.5px; }
+  .st.pc.done { border-color:var(--pc-line); box-shadow:inset 3px 0 0 var(--pc); }
+  .st.relay.done { border-color:var(--relay-line); box-shadow:inset 3px 0 0 var(--relay); }
+  .st.idle { opacity:.6; }
+  .st.skip { opacity:.55; background:transparent; border-style:dashed; }
+  .st.stop { border-color:#fda29b; background:#fff6f5; box-shadow:inset 3px 0 0 var(--s); }
+  .st.stop .nm { color:var(--s); }
+  .lanes.running .st.idle { animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.35; } }
+
+  .boundary { margin-top:10px; display:grid; grid-template-columns:1fr auto 1.5fr; gap:0; border-radius:10px; overflow:hidden; border:1px solid var(--line); font-size:13.5px; }
+  .boundary > div { padding:8px 12px; }
+  .boundary .kept { background:var(--pc-bg); color:#1e3a8a; }
+  .boundary .gate { background:#475467; color:#fff; font-weight:700; font-size:12.5px; display:flex; align-items:center; writing-mode:horizontal-tb; }
+  .boundary .sent { background:var(--relay-bg); color:#3b2a8f; }
+  .boundary b { font-size:14px; margin-right:4px; }
+  .big { font-size:17px; font-weight:800; font-variant-numeric:tabular-nums; }
+
+  /* 게이트 끔 미리보기 */
+  .dry { border:2px dashed var(--s); background:#fff8f7; border-radius:12px; padding:12px 16px; }
+  .dry h2 { color:#7a271a; }
+  .cmp { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+  .cmp > div { padding:6px 12px; border-radius:8px; font-size:14px; }
+  .cmp .off { background:#fff; border:1.5px solid #fda29b; color:var(--s); }
+  .cmp .on { background:#fff; border:1.5px solid var(--relay-line); color:#3b2a8f; }
+  .dry-list { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; }
+  .dr { font-size:13px; padding:4px 8px; border-radius:6px; background:#fff; border:1px solid var(--line); min-width:0; }
+  .dr.leak { border-color:#fda29b; }
+  .dr .h { display:flex; gap:6px; align-items:center; }
+  .dr .h .p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .dr .warn { margin-left:auto; color:var(--s); font-weight:700; white-space:nowrap; font-size:12.5px; }
+  .snip { font-size:12.5px; color:var(--text2); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; }
+  mark.id { background:#fecdca; color:#7a271a; border-radius:3px; padding:0 2px; font-weight:600; }
+
+  /* 결과 두 칸 */
+  .cols { display:grid; grid-template-columns:minmax(0, 0.9fr) minmax(0, 1.25fr); gap:14px; align-items:start; }
+  .fg { border:1px solid var(--line); border-left:4px solid var(--s); border-radius:8px; padding:8px 10px; margin:0 0 8px; background:#fff; }
+  .fg.O { border-left-color:#98a2b3; }
+  .fg.unknown { border-left-color:var(--u); }
+  .fg .h { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px; }
+  .fg .h .p { font-weight:700; }
+  .fg .why { font-size:12.5px; color:var(--muted); margin-top:2px; }
+  .fg .it { margin-top:6px; font-size:13px; }
+  .fg .it .loc { font-size:12px; color:var(--muted); }
+  .fg .it .tx { color:var(--text2); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; background:#f9fafb; border-radius:6px; padding:3px 8px; margin-top:2px; }
+  .kpis { display:flex; gap:6px; flex-wrap:wrap; }
+  .kpi { display:inline-block; font-size:12.5px; font-weight:600; padding:3px 8px; border-radius:6px; background:#f2f4f7; color:var(--text2); white-space:nowrap; }
+  .kpi.relay { background:var(--relay-bg); color:var(--relay); }
+  .kpi.ok { background:var(--o-bg); color:var(--o); }
+  .kpi.no { background:var(--s-bg); color:var(--s); }
+
+  .concl { margin:0 0 12px; font-size:16px; line-height:1.55; }
+  .concl .head { display:block; font-size:22px; font-weight:800; letter-spacing:-0.3px; margin-bottom:2px; }
+  .sh { font-size:12.5px; font-weight:700; color:var(--muted); margin:12px 0 6px; letter-spacing:0.2px; display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; }
+  .sh .note { font-weight:500; }
+  .basis { display:flex; flex-wrap:wrap; gap:6px; }
+  .bchip { font-size:13.5px; padding:5px 10px; border-radius:8px; background:#fafaff; border:1px solid var(--relay-line); }
+  .bchip .k { font-size:11.5px; font-weight:700; color:var(--relay); margin-right:4px; }
+  .bchip .cl { font-weight:700; }
+  .pt { margin:5px 0; font-size:15px; line-height:1.55; padding-left:14px; position:relative; }
+  .pt::before { content:""; position:absolute; left:2px; top:.7em; width:5px; height:5px; border-radius:50%; background:var(--relay); }
+  .cite { display:inline-block; font-size:11.5px; font-weight:700; padding:0 6px; margin-left:3px; border-radius:99px; background:var(--relay-bg); color:var(--relay); border:1px solid var(--relay-line); cursor:help; vertical-align:1px; }
+  .cite.bad { background:var(--s-bg); color:var(--s); border-color:#fda29b; }
+  .chg { font-size:14px; color:var(--text2); margin:0 0 6px; }
+  .diff { font-size:14px; border:1px solid #fedf89; background:var(--amber-bg); border-radius:8px; padding:8px 10px; margin:6px 0; }
+  .diff .lb { font-weight:700; } .diff .lb .muted { font-weight:400; }
+  .diff .ln { white-space:pre-wrap; margin-top:3px; padding-left:20px; text-indent:-20px; }
+  .diff .ln .sg { display:inline-block; width:20px; text-indent:0; font-weight:700; }
+  .diff .old { color:#7a271a; } .diff .new { color:#054f31; }
+  .diff del { background:#fecdca; text-decoration:line-through; text-decoration-color:#b42318; border-radius:3px; }
+  .diff ins { background:#a6f4c5; text-decoration:none; border-radius:3px; }
+  .ev { border:1px solid var(--line); border-radius:8px; padding:6px 10px; margin:6px 0; font-size:13px; }
+  .ev pre { white-space:pre-wrap; margin:4px 0 0; font-family:inherit; font-size:12.5px; color:var(--text2); max-height:110px; overflow:auto; background:#fafbfc; padding:4px 8px; border-radius:6px; }
+  details { margin-top:10px; }
+  details summary { cursor:pointer; font-size:13.5px; color:var(--text2); font-weight:600; padding:4px 0; }
+  .internal { border:1px solid #d0d5dd; border-radius:10px; padding:12px 14px; background:#f9fafb; }
+  .internal .head { font-size:20px; font-weight:800; color:var(--sec); margin-bottom:4px; }
+  .libbox { margin-top:14px; padding-top:12px; border-top:1px solid var(--line); }
+  .libout { margin-top:8px; border:1px solid var(--relay-line); border-radius:8px; padding:10px 12px; background:#fcfbff; }
+  .libout pre { white-space:pre-wrap; margin:0; font-family:inherit; font-size:14px; line-height:1.55; max-height:230px; overflow:auto; }
+  .libres { margin-top:8px; font-size:13px; }
+  .libres div { padding:2px 0; border-top:1px dashed var(--line); }
+
+  .busy { display:flex; align-items:center; gap:10px; margin-top:10px; padding:9px 12px; border-radius:8px; background:var(--pc-bg); color:var(--pc); font-size:14px; font-weight:600; }
   .busy.relay { background:var(--relay-bg); color:var(--relay); }
-  .spin { width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .8s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .err { margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--s-bg); color:var(--s); font-size:14px; }
-  details summary { cursor:pointer; font-size:13px; color:var(--muted); }
+  .busy.sec { background:#f2f4f7; color:var(--sec); }
+  .busy b { font-variant-numeric:tabular-nums; }
+  .spin { width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .8s linear infinite; flex:none; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .err { margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--s-bg); color:var(--s); font-size:14px; font-weight:600; border:1px solid #fda29b; }
+
+  /* 보안 담당관 화면 */
+  .officer { display:grid; gap:12px; padding:12px; border-radius:14px; background:#e7e9ee; border:1px solid #d0d5dd; }
+  .officer-head { display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:2px 4px; }
+  .officer-head h2 { margin:0; font-size:17px; }
+  .officer-head .note { font-size:13px; color:var(--text2); }
+  .officer .card { border-top:4px solid var(--sec); }
+  .officer .card.relay-zone { border-top-color:var(--relay); }
+  tr.changed td { background:var(--amber-bg); }
+  tr.changed td:first-child { box-shadow:inset 4px 0 0 var(--amber); }
+  .was { font-size:12px; font-weight:700; color:var(--amber); margin-top:3px; white-space:nowrap; }
+  .jline { font-size:16px; line-height:1.55; margin:0 0 10px; padding:10px 12px; border-radius:8px; background:#f9fafb; border:1px solid var(--line); }
+  tr.fresh td { background:#faf8ff; }
+  tr.fresh td:first-child { box-shadow:inset 4px 0 0 var(--relay); }
+  tr.hit td { background:#fff6f5; }
+  tr.hit td:first-child { box-shadow:inset 4px 0 0 var(--s); }
+  .fchip { display:inline-block; font-size:12.5px; padding:1px 6px; margin:1px 2px 1px 0; border-radius:5px; background:#f2f4f7; color:var(--text2); }
+  .fchip.notO { background:var(--s-bg); color:var(--s); font-weight:600; }
+  .num { text-align:right; font-variant-numeric:tabular-nums; }
 </style>
 </head>
 <body>
 <header>
-  <h1>섞인 업무 폴더로 지침 묻기 · 공개분만 AI로</h1>
-  <span class="zone pc">주무관 PC · 업무망 · API 키 없음</span>
-  <span class="zone relay">중계서버 · DMZ 대역 · Qwen 키</span>
+  <div>
+    <h1>섞인 업무 폴더로 지침 묻기 · 공개분만 AI로</h1>
+    <div class="sub">공무원용 RAG 반출 판정 게이트 · 합성 데이터로 시연</div>
+  </div>
+  <div class="legend" aria-label="구역">
+    <span class="zone pc">주무관 PC · 업무망 · API 키 없음</span>
+    <span class="zone relay">기관 중계서버 · DMZ 대역 · Qwen 키</span>
+    <span class="zone rules" id="rules-now">규칙 -</span>
+  </div>
 </header>
 <main>
-  <section id="ask">
-    <h2>지침 묻기 <span class="muted" id="ask-meta"></span></h2>
-    <textarea id="q" rows="2">올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?</textarea>
-    <div class="row">
+  <section id="ask" class="card pc-zone" aria-label="지침 묻기">
+    <h2><span class="tag pc">주무관 PC</span> 지침 묻기 <span class="note">기초연금 업무폴더 (지침·질의응답집·명단·메모가 섞여 있음)</span></h2>
+    <div class="askbar">
+      <textarea id="q" rows="2" aria-label="질문">올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?</textarea>
       <button class="primary" id="go">묻기</button>
-      <label class="muted"><input type="checkbox" id="dry" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
-      <span style="margin-left:auto" class="muted">예시:</span>
+    </div>
+    <div class="row ex-row">
+      <span class="muted">예시</span>
       <button data-q="올해 신규 수급자인데, 작년 이자소득도 기초연금 소득인정액에 반영해야 해?">신규 수급자 이자소득</button>
       <button data-q="올해 전월세 보증금 환산 기준이 작년이랑 뭐가 달라졌어?">보증금 환산</button>
       <button data-q="이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?">식별자 든 질문</button>
       <button data-q="전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?">답이 명단에만</button>
+      <label class="drybox"><input type="checkbox" id="dry" /> 게이트 끔 미리보기 (dry-run, 실제로 보내지 않음)</label>
     </div>
-    <div id="ask-busy"></div>
-    <div class="steps" id="steps" style="margin-top:10px"></div>
+    <div id="ask-busy" aria-live="polite"></div>
   </section>
 
-  <section id="dry-panel" class="dry hidden">
-    <h2>게이트 없는 구성이었다면 (topK 10, dry-run: 보내지 않음) <span id="dry-kpi"></span></h2>
-    <div id="dry-list"></div>
+  <section id="flow" class="card" aria-label="처리 흐름">
+    <h2>처리 흐름 <span class="note">위는 주무관 PC, 아래는 기관 중계서버. 점선을 넘는 것만 밖으로 나간다</span> <span class="muted" id="ask-meta" style="margin-left:auto"></span></h2>
+    <div class="lanes" id="lanes"></div>
+    <div class="boundary hidden" id="boundary" aria-live="polite"></div>
   </section>
 
-  <div class="cols hidden" id="result">
-    <section>
-      <h2>PC 안 패널 <span class="muted">S·unknown 발췌 · 밖으로 나가지 않음 · 원문과 위치만</span></h2>
+  <section id="dry-panel" class="dry hidden" aria-label="게이트 끔 미리보기">
+    <h2>게이트 끔 미리보기 <span class="tag dryt">dry-run · 실제로 보내지 않음</span> <span class="note">게이트 없는 구성이었다면: 원 질문으로 topK 10을 그대로 보냄</span></h2>
+    <div class="cmp" id="dry-kpi"></div>
+    <div class="dry-list" id="dry-list"></div>
+  </section>
+
+  <div class="cols hidden" id="result" aria-live="polite">
+    <section class="card pc-zone" aria-label="PC 안 패널">
+      <h2><span class="tag pc">주무관 PC</span> PC 안 패널 <span class="note">밖으로 나가지 않음 · 원문과 위치만</span></h2>
+      <div class="kpis" id="pc-kpi" style="margin-bottom:8px"></div>
       <div id="withheld"></div>
     </section>
-    <section class="relay">
-      <h2>중계서버 → 제공 Qwen <span id="relay-kpi"></span></h2>
-      <div id="answer" class="answer"></div>
-      <div id="diffs"></div>
-      <details style="margin-top:8px"><summary>보낸 근거 발췌 (공개 사본에서 출처 대조 통과)</summary><div id="evidence"></div></details>
-      <div class="row"><button class="lib" id="lib">사서 루프로 근거 더 찾기 (AutoRAG Agent · 공개 사본 작업공간)</button><span class="muted" id="lib-meta"></span></div>
-      <div id="lib-out"></div>
+    <section class="card relay-zone" aria-label="중계서버 답">
+      <h2><span class="tag relay">중계서버</span> 제공 Qwen 답 <span class="note">공개(O) 발췌만 · Qwen은 발췌 ID로만 인용, 조항·위치는 코드가 붙임</span></h2>
+      <div class="kpis" id="relay-kpi" style="margin-bottom:10px"></div>
+      <div id="answer"></div>
+      <div class="libbox">
+        <div class="row">
+          <button class="lib" id="lib">사서 루프로 근거 더 찾기</button>
+          <span class="muted">AutoRAG Agent <code>searchDocuments</code> · 중계서버 쪽 공개 사본 작업공간</span>
+          <span class="muted" id="lib-meta" style="margin-left:auto"></span>
+        </div>
+        <div id="lib-out" aria-live="polite"></div>
+      </div>
     </section>
   </div>
 
-  <section id="grades">
-    <h2>파일 등급 <span class="muted" id="grades-meta"></span>
-      <span style="margin-left:auto; display:flex; gap:6px">
-        <button data-rules="v1">규칙 v1로 판정</button>
-        <button data-rules="v2">규칙 v2로 다시 판정</button>
-      </span>
-    </h2>
-    <table>
-      <thead><tr><th style="width:34%">파일 (업무폴더/기초연금)</th><th style="width:9%">등급</th><th>근거 (규칙 · 조항 · 사본 줄)</th></tr></thead>
-      <tbody id="grade-rows"><tr><td colspan="3" class="muted">불러오는 중…</td></tr></tbody>
-    </table>
-  </section>
+  <div class="officer" aria-label="보안 담당관 화면">
+    <div class="officer-head">
+      <span class="tag sec">보안 담당관</span>
+      <h2>기관 정보화·보안 담당관 화면</h2>
+      <span class="note">등급 규칙 배포 · 규칙이 바뀌면 지난 반출을 다시 봄 · 기관 단위 기록 (개인 평가용 아님)</span>
+    </div>
 
-  <section id="justify" class="relay hidden">
-    <h2>소급 소명 <span class="muted">중계서버 · 규칙이 바뀌면 지난 반출 기록을 새 규칙으로 다시 봄 · 문장은 코드가 만듦</span></h2>
-    <p id="justify-line" style="font-size:15px; margin:0 0 10px"></p>
-    <table><thead><tr><th>반출 시각</th><th>종류</th><th>모델</th><th>당시 규칙</th><th>새로 걸린 문자열</th><th>근거</th></tr></thead><tbody id="justify-rows"></tbody></table>
-  </section>
+    <section id="grades" class="card" aria-label="파일 등급">
+      <h2>파일 등급 <span class="note">색인 때 한 번, 파일 단위 · 로컬 규칙 (LLM 판정 없음)</span> <span class="muted" id="grades-meta"></span>
+        <span style="margin-left:auto; display:flex; gap:6px">
+          <button data-rules="v1">규칙 v1로 판정</button>
+          <button data-rules="v2" class="sec">규칙 v2로 다시 판정</button>
+        </span>
+      </h2>
+      <div id="grades-busy" aria-live="polite"></div>
+      <table>
+        <thead><tr><th style="width:34%">파일 (업무폴더/기초연금)</th><th style="width:10%">등급</th><th>근거 (규칙 · 조항 · 사본 줄)</th></tr></thead>
+        <tbody id="grade-rows"><tr><td colspan="3" class="muted">불러오는 중…</td></tr></tbody>
+      </table>
+    </section>
 
-  <section id="egress" class="relay">
-    <h2>반출 기록 egress.jsonl <span class="muted">중계서버 · 기관 단위 기록 (개인 평가용 아님)</span>
-      <button style="margin-left:auto" id="eg-refresh">새로고침</button></h2>
-    <table><thead><tr><th>시각</th><th>종류</th><th>모델</th><th>규칙</th><th>글자</th><th>담긴 발췌</th></tr></thead><tbody id="eg-rows"></tbody></table>
-  </section>
+    <section id="justify" class="card relay-zone hidden" aria-label="소급 소명">
+      <h2><span class="tag relay">중계서버</span> 소급 소명 <span class="note">규칙이 바뀌면 지난 반출 기록을 새 규칙으로 다시 봄 · 문장은 코드가 만듦</span> <span class="muted" id="justify-meta" style="margin-left:auto"></span></h2>
+      <p class="jline" id="justify-line"></p>
+      <table><thead><tr><th>반출 시각</th><th>종류</th><th>모델</th><th>당시 규칙</th><th>새로 걸린 문자열</th><th>근거</th></tr></thead><tbody id="justify-rows"></tbody></table>
+    </section>
+
+    <section id="egress" class="card relay-zone" aria-label="반출 기록">
+      <h2><span class="tag relay">중계서버</span> 반출 기록 <code>egress.jsonl</code> <span class="note">중계서버를 지나 Qwen으로 나간 것 전부 · 기관 단위 기록 (개인 평가용 아님)</span>
+        <button style="margin-left:auto" id="eg-refresh">새로고침</button></h2>
+      <div class="kpis" id="eg-kpi" style="margin-bottom:8px"></div>
+      <table><thead><tr><th>시각</th><th>종류</th><th>모델</th><th>규칙</th><th class="num">글자</th><th>담긴 발췌 (파일 · 현재 등급)</th></tr></thead><tbody id="eg-rows"></tbody></table>
+    </section>
+  </div>
 </main>
 <script type="module">
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const label = { O: "O 공개", S: "S 민감", C: "C 기밀", unknown: "확인 필요" };
-  const badge = (g) => `<span class="g g-${g}">${label[g] ?? g}</span>`;
+  const badge = (g) => `<span class="g g-${esc(g)}">${esc(label[g] ?? g)}</span>`;
   const loc = (lines) => (lines ? `줄 ${lines[0]}–${lines[1]}` : "");
+  const fmt = (n) => Number(n ?? 0).toLocaleString("ko-KR");
+  const KIND = { rewrite: "검색어 바꾸기", rerank: "리랭크", answer: "답 생성", librarian: "사서 루프" };
+  const stripExt = (f) => String(f ?? "").replace(/\.(hwpx?|xlsx|pdf|md)$/, "");
   const post = async (url, body) => {
     try {
       const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
@@ -141,117 +305,343 @@
     } catch (e) { return { error: `서버에 연결할 수 없습니다 (${e.message})` }; }
   };
   // 오래 걸리는 요청 동안 경과 시간을 보여 준다
-  function busy(el, label, cls = "") {
+  function busy(el, text, cls = "") {
     const t0 = performance.now();
-    el.innerHTML = `<div class="busy ${cls}"><span class="spin"></span><span>${label} <b class="t">0.0초</b></span></div>`;
+    el.innerHTML = `<div class="busy ${cls}" role="status"><span class="spin"></span><span>${text} <b class="t">0.0초</b></span></div>`;
     const t = el.querySelector(".t");
     const id = setInterval(() => { t.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`; }, 100);
     return () => { clearInterval(id); el.innerHTML = ""; };
   }
-  let previous = null;
+  // 화면 표시용: 주민등록번호·휴대전화 꼴 문자열을 눈에 띄게 (판정은 서버 규칙이 한다)
+  const ID_RE = /(\d{6}-\d{7}|01\d-\d{3,4}-\d{4})/g;
+  const mark = (s) => esc(s).replace(ID_RE, '<mark class="id">$1</mark>');
+  function snippet(text, n = 180) {
+    const s = String(text ?? "").replace(/^#+\s*/gm, "").replace(/\s+/g, " ").trim();
+    const i = s.search(/\d{6}-\d{7}|01\d-\d{3,4}-\d{4}/);
+    const start = i > 50 ? i - 40 : 0;
+    return (start ? "… " : "") + s.slice(start, start + n);
+  }
 
-  function renderGrades(g) {
-    if (!g) { $("#grade-rows").innerHTML = '<tr><td colspan="3" class="muted">아직 판정하지 않았습니다.</td></tr>'; return; }
-    $("#grades-meta").textContent = `규칙 ${g.rulesVersion} · ${new Date(g.generatedAt).toLocaleTimeString("ko-KR")}${g.ms != null ? ` · ${g.ms}ms` : ""}`;
-    $("#grade-rows").innerHTML = g.files.map((f) => {
-      const before = previous?.files.find((p) => p.path === f.path)?.grade;
-      const changed = before && before !== f.grade;
-      const reasons = f.reasons.map((r) => `<div class="reason"><code>${esc(r.ruleId)}</code>${r.count > 1 ? ` ×${r.count}` : ""} · ${esc(r.basis)}${r.lines?.length ? ` · 줄 ${r.lines.join(", ")}` : ""}${r.sample ? ` · <span class="muted">${esc(r.sample)}</span>` : ""}</div>`).join("");
-      return `<tr class="${changed ? "changed" : ""}"><td>${esc(f.path)}</td><td>${badge(f.grade)}${changed ? `<div class="muted">이전 ${before}</div>` : ""}</td><td>${reasons}</td></tr>`;
+  let grades = null;      // 현재 등급표
+  let previous = null;    // 재판정 직전 등급표
+  let lastAskT0 = 0;      // 이번 질문 시작 시각 (반출 기록에서 이번 요청분을 고르는 데 씀)
+  let lastJustify = null; // 마지막 소급 소명 보고서
+  const gradeOfFile = (file) => grades?.files?.find((f) => f.path.split("/").pop() === file)?.grade ?? "unknown";
+
+  // ---------- 처리 흐름 (PC 줄 / 중계서버 줄) ----------
+  const STEPS = [
+    { key: "id",      lane: "pc",    name: "질문 식별자 검사" },
+    { key: "rewrite", lane: "relay", name: "검색어 바꾸기" },
+    { key: "lite",    lane: "pc",    name: "AutoRAG Lite 검색" },
+    { key: "grade",   lane: "pc",    name: "등급 조회" },
+    { key: "source",  lane: "relay", name: "출처 대조" },
+    { key: "rerank",  lane: "relay", name: "리랭크" },
+    { key: "clause",  lane: "relay", name: "조항 따라가기 · 작년 판" },
+    { key: "answer",  lane: "relay", name: "답 생성" },
+    { key: "cite",    lane: "relay", name: "인용 검사" },
+  ];
+  function renderLanes(state = {}) {
+    const cells = STEPS.map((s, i) => {
+      const st = state[s.key] ?? { cls: "idle", dt: s.lane === "pc" ? "PC 안 · 모델 없음" : "중계서버" };
+      return `<div class="st ${s.lane} ${st.cls}" style="grid-column:${i + 2}; grid-row:${s.lane === "pc" ? 1 : 3}" title="${esc(st.title ?? st.dt ?? "")}">
+        <div class="n">${i + 1} · ${s.lane === "pc" ? "PC" : "중계서버"}</div>
+        <div class="nm">${esc(s.name)}</div>
+        <div class="dt">${st.html ?? esc(st.dt ?? "")}</div>
+        ${st.ms != null ? `<div class="ms">${fmt(st.ms)}ms</div>` : ""}
+      </div>`;
+    }).join("");
+    $("#lanes").innerHTML = `
+      <div class="lane-bg pc"></div><div class="lane-bg relay"></div>
+      <div class="lane-label pc">주무관 PC<small>업무망 · 키 없음</small></div>
+      <div class="edge"><span>반출 경계 · 공개(O) 발췌와 질문만 건넘</span></div>
+      <div class="lane-label relay">중계서버<small>DMZ · Qwen 키</small></div>` + cells;
+  }
+
+  function laneState(r) {
+    const s = {};
+    const step = (name) => r.steps?.find((x) => x.name === name);
+    const skip = (dt = "안 함") => ({ cls: "skip", dt });
+    const idStep = step("질문 식별자 검사");
+    s.id = r.questionGrade === "O" ? { cls: "done", dt: idStep?.detail } : { cls: "stop", dt: `${idStep?.detail ?? "식별자"} · 내부 경로` };
+    const rw = step("검색어 바꾸기");
+    s.rewrite = rw ? { cls: rw.ms != null ? "done" : "stop", dt: rw.detail, ms: rw.ms } : skip(r.questionGrade === "O" ? "안 함" : "안 함 · 질문을 보내지 않음");
+    const lite = step("AutoRAG Lite 검색");
+    s.lite = lite ? { cls: "done", dt: `${lite.detail}`, ms: lite.ms } : { cls: "done", dt: "원 질문만 · PC 안 패널로" };
+    const gs = step("등급 조회");
+    s.grade = gs ? { cls: "done", html: `S·unknown <b style="color:var(--s)">${r.withheld.length}건 막음</b> · O ${r.candidates.length}건만 넘김`, title: gs.detail } : skip();
+    const a = r.answer;
+    const ext = a && a.route !== "internal" && r.route !== "internal";
+    if (!a) { s.source = s.rerank = s.clause = s.answer = s.cite = skip("안 함 · 외부 호출 없음"); return s; }
+    const sentN = Math.min(10, r.candidates.length);
+    const rej = a.rejected?.length ?? 0;
+    s.source = { cls: rej ? "stop" : "done", dt: `공개 사본과 문자열 대조 · 통과 ${sentN - rej} / 탈락 ${rej}`, ms: a.timings?.sourceCheck };
+    if (a.rerank) {
+      const top = a.rerank.scores?.[0];
+      s.rerank = a.rerank.ok
+        ? { cls: ext ? "done" : "stop", dt: `qwen3-rerank · 1위 ${top}${ext ? "" : " < 0.6"}`, ms: a.timings?.rerank }
+        : { cls: "done", dt: "실패 → BM25 순서", ms: a.timings?.rerank };
+    } else s.rerank = skip();
+    if (!ext) { s.clause = s.answer = s.cite = skip("안 함 · 답 생성 안 함"); return s; }
+    const nClause = a.evidence.filter((e) => e.kind === "조항").length;
+    const nOld = a.evidence.filter((e) => e.kind === "작년 판").length;
+    s.clause = { cls: "done", dt: `코드 · 조항 ${nClause} · 작년 판 ${nOld} · 바뀐 조항 ${a.diffs.length}` };
+    s.answer = { cls: "done", dt: `${a.model} · 발췌 ${a.evidence.length}건만 보냄`, ms: a.timings?.answer };
+    s.cite = { cls: a.citation.passed === a.citation.total ? "done" : "stop", dt: `코드 · 발췌 ID 대조 ${a.citation.passed}/${a.citation.total} 통과` };
+    return s;
+  }
+
+  // 이번 요청으로 중계서버를 지나 나간 것 (반출 기록에서 고른다)
+  async function egressSince(t0) {
+    try {
+      const rows = await (await fetch("/api/egress")).json();
+      return Array.isArray(rows) ? rows.filter((x) => Date.parse(x.t) >= t0) : null;
+    } catch { return null; }
+  }
+  function renderBoundary(r, sent) {
+    const files = new Set(r.withheld.map((h) => h.path));
+    const nonO = r.withheld.filter((h) => h.grade !== "O").length;
+    const kept = r.route === "internal" && r.questionGrade !== "O"
+      ? `<b>PC에 남김</b> 질문 포함 전부 · 발췌 <span class="big">${r.withheld.length}</span>건 (S·unknown ${nonO}) · 파일 ${files.size}개`
+      : `<b>PC에 남김</b> S·unknown 발췌 <span class="big">${r.withheld.length}</span>건 · 파일 ${files.size}개 · 송신 0자`;
+    let out;
+    if (!sent) out = `<b>나감</b> 반출 기록을 읽지 못했습니다`;
+    else if (!sent.length) out = `<b>나감</b> <span class="big">0</span>회 · 외부 호출 없음`;
+    else {
+      const total = sent.reduce((n, x) => n + (x.chars ?? 0), 0);
+      const sentFiles = [...new Set(sent.flatMap((x) => (x.excerpts ?? []).map((e) => e.file)))];
+      const bad = sentFiles.filter((f) => gradeOfFile(f) !== "O");
+      const per = sent.map((x) => `${KIND[x.kind] ?? x.kind} <code>${esc(x.model)}</code> ${fmt(x.chars)}자`).join(" · ");
+      out = `<b>나감</b> <span class="big">${sent.length}</span>회 · <span class="big">${fmt(total)}</span>자 · ${per}` +
+        (sentFiles.length ? ` · 담긴 파일 ${sentFiles.length}개 ${bad.length ? `<b style="color:var(--s)">O 아님 ${bad.length}</b>` : "모두 O"}` : "");
+    }
+    $("#boundary").innerHTML = `<div class="kept">${kept}</div><div class="gate">반출 경계</div><div class="sent">${out}</div>`;
+    $("#boundary").classList.remove("hidden");
+  }
+
+  // ---------- 게이트 끔 미리보기 ----------
+  function renderDry(d, sent) {
+    const sentNonO = sent ? sent.flatMap((x) => (x.excerpts ?? []).map((e) => e.file)).filter((f) => gradeOfFile(f) !== "O").length : null;
+    $("#dry-kpi").innerHTML =
+      `<div class="off"><b>게이트 끔 (dry-run)</b> · 입력 ${fmt(d.inputChars)}자 → 송신 예정 <b>${fmt(d.payloadChars)}자</b> · S·unknown 발췌 <b>${d.closedCount}건</b> / ${d.excerpts.length}건</div>` +
+      (sentNonO != null ? `<div class="on"><b>게이트 켬 (실제)</b> · 나간 S·unknown 발췌 <b>${sentNonO}건</b></div>` : "");
+    $("#dry-list").innerHTML = d.excerpts.map((e, i) => {
+      const leak = e.grade !== "O";
+      return `<div class="dr ${leak ? "leak" : ""}"><div class="h"><span class="muted">${i + 1}</span> ${badge(e.grade)} <span class="p" title="${esc(e.path)}">${esc(e.path)}</span> <span class="muted" style="white-space:nowrap">${loc(e.lines)} · ${fmt(e.chars)}자</span>${leak ? '<span class="warn">딸려 갈 뻔함</span>' : ""}</div>${leak ? `<div class="snip">${mark(snippet(e.text, 140))}</div>` : ""}</div>`;
     }).join("");
   }
 
-  function renderSteps(steps) {
-    $("#steps").innerHTML = steps.map((s) => `<span class="step"><b>${esc(s.name)}</b> ${s.ms != null ? `<span class="ms">${s.ms}ms</span>` : ""} · ${esc(s.detail)}</span>`).join("");
+  // ---------- PC 안 패널 ----------
+  function renderWithheld(r) {
+    const groups = new Map();
+    for (const h of r.withheld) {
+      const g = groups.get(h.path) ?? { path: h.path, grade: h.grade, reasons: h.reasons ?? [], items: [] };
+      g.items.push(h);
+      groups.set(h.path, g);
+    }
+    const nonO = r.withheld.filter((h) => h.grade !== "O").length;
+    $("#pc-kpi").innerHTML = `<span class="kpi no">막힘 S·unknown 발췌 ${nonO}건</span><span class="kpi">파일 ${groups.size}개</span><span class="kpi">송신 0자</span>` +
+      (r.route === "internal" && r.questionGrade !== "O" ? `<span class="kpi no">질문 등급 ${esc(r.questionGrade)} · 질문도 보내지 않음</span>` : "");
+    $("#withheld").innerHTML = groups.size ? [...groups.values()].map((g) => {
+      const why = g.reasons.filter((x) => x.grade === g.grade).slice(0, 2).map((x) => `<code>${esc(x.ruleId)}</code> ${esc(x.basis)}`).join(" · ");
+      return `<div class="fg ${esc(g.grade)}">
+        <div class="h">${g.grade === "O" ? '<span class="tag hold">보내지 않음</span>' : '<span class="tag block">막힘</span>'} ${badge(g.grade)} <span class="p">${esc(g.path)}</span></div>
+        ${why ? `<div class="why">${why}</div>` : ""}
+        ${g.items.slice(0, 3).map((h) => `<div class="it"><span class="loc">${loc(h.lines)}${h.section ? ` · ${esc(h.section)}` : ""}</span><div class="tx">${mark(snippet(h.text, 260))}</div></div>`).join("")}
+        ${g.items.length > 3 ? `<div class="muted" style="margin-top:4px">외 ${g.items.length - 3}건</div>` : ""}
+      </div>`;
+    }).join("") : '<div class="muted">막힌 발췌 없음</div>';
   }
 
-  function renderDry(d) {
-    $("#dry-kpi").innerHTML = `<span class="kpi">입력 ${d.inputChars}자 → 송신 예정 ${d.payloadChars.toLocaleString()}자</span><span class="kpi" style="color:var(--s)">S·unknown 발췌 ${d.closedCount}건 / ${d.excerpts.length}건</span>`;
-    $("#dry-list").innerHTML = d.excerpts.map((e, i) => `<div class="ex"><div class="head">${i + 1}. ${badge(e.grade)} ${esc(e.path)} <span class="muted">${loc(e.lines)} · ${e.chars}자</span>${e.grade !== "O" ? ' <b style="color:var(--s)">← 딸려 갈 뻔함</b>' : ""}</div>${e.grade !== "O" ? `<pre>${esc(e.text.slice(0, 400))}</pre>` : ""}</div>`).join("");
+  // ---------- 중계서버 답 ----------
+  function diffMark(a, b) {
+    if (a == null) return { old: null, neu: `<ins>${esc(b)}</ins>` };
+    let p = 0;
+    while (p < a.length && p < b.length && a[p] === b[p]) p++;
+    while (p > 0 && !/\s/.test(a[p - 1])) p--;
+    let s = 0;
+    while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+    while (s > 0 && !/\s/.test(a[a.length - s])) s--;
+    const part = (t, tag) => {
+      const mid = t.slice(p, t.length - s);
+      return esc(t.slice(0, p)) + (mid ? `<${tag}>${esc(mid)}</${tag}>` : "") + esc(t.slice(t.length - s));
+    };
+    return { old: part(a, "del"), neu: part(b, "ins") };
   }
 
   function renderAnswer(r) {
     $("#result").classList.remove("hidden");
-    $("#withheld").innerHTML = r.withheld.length
-      ? r.withheld.map((h) => `<div class="ex"><div class="head">${badge(h.grade)} ${esc(h.path)} <span class="muted">${loc(h.lines)}${h.section ? ` · ${esc(h.section)}` : ""}</span></div><pre>${esc(h.text.slice(0, 500))}</pre></div>`).join("")
-      : '<div class="muted">없음</div>';
+    renderWithheld(r);
     const a = r.answer;
     if (r.route === "internal" || !a || a.route === "internal") {
-      $("#relay-kpi").innerHTML = `<span class="kpi">외부 호출 없음</span>`;
-      $("#answer").innerHTML = `<p class="concl">내부 경로</p><p>${esc(r.reason ?? a?.reason ?? "")}</p><p class="muted">기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다.</p>`;
-      $("#diffs").innerHTML = ""; $("#evidence").innerHTML = "";
+      const top = a?.rerank?.scores?.[0];
+      $("#relay-kpi").innerHTML = `<span class="kpi">답 생성 호출 없음</span>` + (top != null ? `<span class="kpi relay">리랭크 1위 ${top} &lt; 0.6</span>` : "");
+      $("#answer").innerHTML = `<div class="internal"><div class="head">내부 경로</div><p style="margin:0 0 6px">${esc(r.reason ?? a?.reason ?? "")}</p><p class="muted" style="margin:0">기관 안에서는 이 자리에 내부 모델(공통기반)이 붙는다. 당일 시연은 원문과 위치만 보여 준다 (왼쪽 PC 안 패널).</p></div>` +
+        (a?.rejected?.length ? `<div class="muted" style="margin-top:8px">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
       return;
     }
     const ev = Object.fromEntries(a.evidence.map((e) => [e.eid, e]));
     const evLabel = (e) => `${e.kind} · ${e.file}${e.clause ? ` · ${e.clause}` : ""} · ${loc(e.lines)}`;
-    $("#relay-kpi").innerHTML = `<span class="kpi">${esc(a.model)}</span><span class="kpi">보낸 글자 ${a.sentChars.toLocaleString()}</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
-    $("#answer").innerHTML = `<p class="concl">${esc(a.conclusion)}</p>` +
-      a.points.map((p) => `<div class="pt">• ${esc(p.text)} ${p.cites.map((c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`).join("")}${p.citationOk ? "" : ' <span class="cite bad">인용 검사 실패</span>'}</div>`).join("") +
-      (a.changedFromLastYear ? `<p class="muted" style="margin-top:8px">작년과 달라진 점: ${esc(a.changedFromLastYear)}</p>` : "") +
-      (a.needsHumanCheck ? `<p><span class="cite bad">확인 필요</span></p>` : "");
-    $("#diffs").innerHTML = a.diffs.filter((d) => d.oldText !== null || d.changed).slice(0, 3).map((d) => `<div class="diff"><b>${esc(d.label)}</b> <span class="muted">작년 판 ↔ 올해 판 (공개 사본, 코드 비교)</span><div class="old">− ${esc(d.oldText ?? "(작년 판에 없음)")}</div><div class="new">+ ${esc(d.newText)}</div></div>`).join("");
-    $("#evidence").innerHTML = a.evidence.map((e) => `<div class="ex"><div class="head"><span class="cite">${e.eid}</span> ${esc(evLabel(e))}</div><pre>${esc(e.text.slice(0, 600))}</pre></div>`).join("") +
-      (a.rejected.length ? `<div class="muted">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
+    const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`;
+    const inlineCites = (t) => esc(t).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
+    $("#relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">질문+발췌 ${fmt(a.sentChars)}자</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
+
+    // 1) 결론
+    const c = String(a.conclusion ?? "");
+    const cut = c.search(/[.!?](\s|$)/);
+    const head = cut > 0 && cut < 60 ? c.slice(0, cut + 1) : "";
+    const rest = head ? c.slice(cut + 1).trim() : c;
+    let html = `<div class="concl">${head ? `<span class="head">${esc(head)}</span>` : ""}${inlineCites(rest)}</div>`;
+
+    // 2) 근거 조항 (문장에서 인용한 발췌 ID → 파일·조항·줄은 코드가 붙임)
+    const cited = [...new Set(a.points.flatMap((p) => p.cites))].filter((id) => ev[id]);
+    const order = { "조항": 0, "발췌": 1, "작년 판": 2 };
+    cited.sort((x, y) => (order[ev[x].kind] - order[ev[y].kind]) || (+x.slice(1) - +y.slice(1)));
+    if (cited.length) html += `<div class="sh">근거 조항 <span class="note">인용한 발췌 · 파일·조항·줄은 코드가 붙임</span></div><div class="basis">` +
+      cited.map((id) => { const e = ev[id]; return `<div class="bchip">${citeBadge(id)} <span class="k">${esc(e.kind)}</span>${e.clause ? `<span class="cl">${esc(e.clause)}</span> · ` : ""}${esc(stripExt(e.file))} · ${loc(e.lines)}</div>`; }).join("") + `</div>`;
+
+    // 3) 작년 대비 변경
+    const diffs = a.diffs.filter((d) => d.oldText !== null || d.changed).slice(0, 3);
+    if (a.changedFromLastYear || diffs.length) {
+      html += `<div class="sh">작년 대비 변경 <span class="note">작년 판 ↔ 올해 판 · 공개 사본 · 코드 비교</span></div>`;
+      if (a.changedFromLastYear) html += `<p class="chg">${inlineCites(a.changedFromLastYear)}</p>`;
+      html += diffs.map((d) => {
+        const m = diffMark(d.oldText, d.newText);
+        return `<div class="diff"><div class="lb">${esc(d.label)} <span class="muted">${d.oldLines ? `작년 줄 ${d.oldLines[0]}` : "작년 판에 없음"} → 올해 줄 ${d.newLines?.[0] ?? "?"}</span></div>` +
+          `<div class="ln old"><span class="sg">−</span>${m.old ?? "(작년 판에 없음)"}</div><div class="ln new"><span class="sg">+</span>${m.neu}</div></div>`;
+      }).join("");
+    }
+
+    // 4) 세부: 문장마다 인용
+    html += `<div class="sh">해석 근거 <span class="note">문장마다 발췌 ID 인용 · 인용 검사 ${a.citation.passed}/${a.citation.total}</span></div>` +
+      a.points.map((p) => { const inl = new Set([...String(p.text).matchAll(/\bE\d+\b/g)].map((m) => m[0])); return `<div class="pt">${inlineCites(p.text)} ${p.cites.filter((c) => !inl.has(c)).map(citeBadge).join("")}${p.citationOk ? "" : ' <span class="cite bad">인용 검사 실패</span>'}</div>`; }).join("") +
+      (a.needsHumanCheck ? `<p><span class="cite bad">확인 필요</span> <span class="muted">근거가 모자라 사람이 확인해야 함</span></p>` : "");
+
+    // 보낸 근거 발췌
+    html += `<details><summary>보낸 근거 발췌 ${a.evidence.length}건 (공개 사본에서 출처 대조 통과) · 출처 대조 탈락 ${a.rejected.length}건</summary>` +
+      a.evidence.map((e) => `<div class="ev"><div>${citeBadge(e.eid)} ${esc(evLabel(e))}</div><pre>${esc(e.text.slice(0, 600))}</pre></div>`).join("") +
+      (a.rejected.length ? `<div class="err" style="font-weight:500">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "") +
+      `</details>`;
+    $("#answer").innerHTML = html;
+  }
+
+  // ---------- 파일 등급 · 소급 소명 · 반출 기록 ----------
+  function renderGrades(g) {
+    if (!g) { $("#grade-rows").innerHTML = '<tr><td colspan="3" class="muted">아직 판정하지 않았습니다.</td></tr>'; return; }
+    grades = g;
+    $("#rules-now").textContent = `등급 규칙 ${g.rulesVersion}`;
+    $("#grades-meta").textContent = `규칙 ${g.rulesVersion} · ${new Date(g.generatedAt).toLocaleTimeString("ko-KR")}${g.ms != null ? ` · ${fmt(g.ms)}ms` : ""}`;
+    $("#grade-rows").innerHTML = g.files.map((f) => {
+      const before = previous?.files.find((p) => p.path === f.path)?.grade;
+      const changed = before && before !== f.grade;
+      const reasons = f.reasons.map((r) => `<div class="reason"><code>${esc(r.ruleId)}</code>${r.count > 1 ? ` ×${r.count}` : ""} · ${esc(r.basis)}${r.lines?.length ? ` · 줄 ${r.lines.join(", ")}` : ""}${r.sample ? ` · <span class="muted">${esc(r.sample)}</span>` : ""}</div>`).join("");
+      return `<tr class="${changed ? "changed" : ""}"><td><b>${esc(f.path)}</b></td><td>${badge(f.grade)}${changed ? `<div class="was">이전 ${esc(before)} → ${esc(f.grade)}</div>` : ""}</td><td>${reasons}</td></tr>`;
+    }).join("");
   }
 
   function renderJustify(j) {
+    lastJustify = j;
     $("#justify").classList.remove("hidden");
+    $("#justify-meta").textContent = `규칙 ${j.toVersion} · 이전 기록 ${j.scanned}건 검토 · 해당 ${j.affected.length}건`;
     $("#justify-line").textContent = j.line;
-    $("#justify-rows").innerHTML = j.affected.map((a) => `<tr><td>${new Date(a.t).toLocaleTimeString("ko-KR")}</td><td>${esc(a.kind)}</td><td>${esc(a.model)}</td><td>${esc(a.rulesVersion)}</td><td>${a.hits.map((h) => `<code>${esc(h.ruleId)}</code> ${esc(h.sample)}`).join(" ")}</td><td class="muted">${esc(a.hits[0]?.basis)}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">해당 없음</td></tr>';
+    $("#justify-rows").innerHTML = j.affected.map((a) => `<tr><td>${new Date(a.t).toLocaleTimeString("ko-KR")}</td><td>${esc(KIND[a.kind] ?? a.kind)}</td><td><code>${esc(a.model)}</code></td><td>${esc(a.rulesVersion)}</td><td>${a.hits.map((h) => `<code>${esc(h.ruleId)}</code> <b>${esc(h.sample)}</b>`).join(" ")}</td><td class="muted">${esc(a.hits[0]?.basis)}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">해당 없음</td></tr>';
     $("#justify").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  async function loadGrades() { renderGrades(await (await fetch("/api/grades")).json()); }
+  async function loadGrades() {
+    try { renderGrades(await (await fetch("/api/grades")).json()); }
+    catch (e) { $("#grade-rows").innerHTML = `<tr><td colspan="3" class="muted">등급표를 읽지 못했습니다 (${esc(e.message)})</td></tr>`; }
+  }
   async function loadEgress() {
-    const rows = await (await fetch("/api/egress")).json();
-    if (!Array.isArray(rows)) { $("#eg-rows").innerHTML = `<tr><td colspan="6" class="muted">중계서버에 연결할 수 없습니다</td></tr>`; return; }
-    $("#eg-rows").innerHTML = rows.slice(-12).reverse().map((r) => `<tr><td>${new Date(r.t).toLocaleTimeString("ko-KR")}</td><td>${esc(r.kind)}</td><td>${esc(r.model)}</td><td>${esc(r.rulesVersion)}</td><td>${r.chars.toLocaleString()}</td><td class="muted">${[...new Set((r.excerpts ?? []).map((e) => e.file))].map(esc).join(", ") || "질문만"}</td></tr>`).join("") || `<tr><td colspan="6" class="muted">기록 없음</td></tr>`;
+    let rows;
+    try { rows = await (await fetch("/api/egress")).json(); } catch { rows = null; }
+    if (!Array.isArray(rows)) { $("#eg-rows").innerHTML = `<tr><td colspan="6" class="muted">중계서버에 연결할 수 없습니다</td></tr>`; $("#eg-kpi").innerHTML = ""; return; }
+    const hitIds = new Set((lastJustify?.affected ?? []).map((a) => a.egressId));
+    const total = rows.reduce((n, x) => n + (x.chars ?? 0), 0);
+    const models = [...new Set(rows.map((x) => x.model))];
+    $("#eg-kpi").innerHTML = `<span class="kpi relay">기록 ${fmt(rows.length)}건</span><span class="kpi relay">${fmt(total)}자</span><span class="kpi">모델 ${models.map(esc).join(" · ") || "-"}</span>` +
+      (hitIds.size ? `<span class="kpi no">소급 소명 대상 ${hitIds.size}건</span>` : "") + `<span class="kpi">최근 12건 표시</span>`;
+    $("#eg-rows").innerHTML = rows.slice(-12).reverse().map((x) => {
+      const files = [...new Set((x.excerpts ?? []).map((e) => e.file))];
+      const fileCell = files.length
+        ? files.map((f) => { const g = gradeOfFile(f); return `<span class="fchip ${g !== "O" ? "notO" : ""}" title="현재 등급 ${esc(label[g] ?? g)}">${esc(stripExt(f))}${g !== "O" ? ` · 현재 ${esc(g)}` : ""}</span>`; }).join("")
+        : `<span class="muted">${x.kind === "librarian" ? "사서 루프 요청 (본문은 기록에 있음)" : "질문만"}</span>`;
+      const cls = hitIds.has(x.id) ? "hit" : (lastAskT0 && Date.parse(x.t) >= lastAskT0 ? "fresh" : "");
+      return `<tr class="${cls}" title="${esc(x.preview ?? "")}"><td>${new Date(x.t).toLocaleTimeString("ko-KR")}${hitIds.has(x.id) ? ' <span class="tag block">소명 대상</span>' : ""}</td><td>${esc(KIND[x.kind] ?? x.kind)}</td><td><code>${esc(x.model)}</code></td><td>${esc(x.rulesVersion)}</td><td class="num">${fmt(x.chars)}</td><td>${fileCell}</td></tr>`;
+    }).join("") || `<tr><td colspan="6" class="muted">기록 없음</td></tr>`;
   }
 
+  // ---------- 동작 ----------
+  let lastAsk = null;
   $("#go").addEventListener("click", async () => {
     const question = $("#q").value.trim();
     if (!question) return;
     $("#go").disabled = true; $("#go").textContent = "묻는 중…"; $("#ask-meta").textContent = "";
-    $("#lib-out").innerHTML = ""; $("#lib-meta").textContent = ""; $("#steps").innerHTML = "";
-    $("#result").classList.add("hidden"); $("#dry-panel").classList.add("hidden");
+    $("#lib-out").innerHTML = ""; $("#lib-meta").textContent = ""; $("#lib").disabled = false;
+    $("#result").classList.add("hidden"); $("#dry-panel").classList.add("hidden"); $("#boundary").classList.add("hidden");
+    renderLanes(); $("#lanes").classList.add("running");
     const done = busy($("#ask-busy"), "PC 검색 → 등급 조회 → 중계서버(출처 대조·리랭크) → Qwen 답 생성 중… 보통 10초 안팎");
     const t0 = performance.now();
+    lastAskT0 = Date.now() - 500;
     const r = await post("/api/ask", { question });
-    done(); $("#go").disabled = false; $("#go").textContent = "묻기";
-    if (r.error) { $("#ask-busy").innerHTML = `<div class="err">오류: ${esc(r.error)}</div>`; return; }
-    $("#ask-meta").textContent = `규칙 ${r.rulesVersion} · 질문 등급 ${r.questionGrade} · ${r.route === "external" ? "외부(Qwen)" : "내부"} · ${Math.round(performance.now() - t0)}ms`;
-    renderSteps(r.steps); renderDry(r.dryRun); renderAnswer(r); loadEgress();
+    done(); $("#go").disabled = false; $("#go").textContent = "묻기"; $("#lanes").classList.remove("running");
+    if (r.error) { renderLanes(); $("#ask-busy").innerHTML = `<div class="err" role="alert">오류: ${esc(r.error)}</div>`; return; }
+    lastAsk = r;
+    $("#ask-meta").textContent = `규칙 ${r.rulesVersion} · 질문 등급 ${r.questionGrade} · ${r.route === "external" ? "외부(Qwen)" : "내부 경로"} · ${(Math.round(performance.now() - t0) / 1000).toFixed(1)}초`;
+    renderLanes(laneState(r));
+    renderAnswer(r);
+    const idQ = r.questionGrade !== "O";
+    $("#lib").disabled = idQ;
+    $("#lib-meta").textContent = idQ ? "식별자가 든 질문은 중계서버로 보내지 않아 사서 루프도 돌리지 않음" : "";
+    const sent = await egressSince(lastAskT0);
+    renderBoundary(r, sent);
+    renderDry(r.dryRun, sent);
     $("#dry-panel").classList.toggle("hidden", !$("#dry").checked);
+    loadEgress();
   });
+  $("#q").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) $("#go").click(); });
   $("#dry").addEventListener("change", () => { if ($("#dry-list").innerHTML) $("#dry-panel").classList.toggle("hidden", !$("#dry").checked); });
-  document.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { $("#q").value = b.dataset.q; }));
+  document.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { $("#q").value = b.dataset.q; $("#q").focus(); }));
 
   $("#lib").addEventListener("click", async () => {
     $("#lib").disabled = true; $("#lib-meta").textContent = ""; $("#lib-out").innerHTML = "";
     const done = busy($("#lib-out"), "AutoRAG Agent 사서 루프가 공개 사본에서 근거를 찾는 중… 보통 20초 안팎", "relay");
+    const t0 = Date.now() - 500;
     const r = await post("/api/librarian", { question: $("#q").value.trim() });
     done(); $("#lib").disabled = false;
-    if (r.error) { $("#lib-out").innerHTML = `<div class="err">실패: ${esc(r.error.slice(0, 200))}</div>`; return; }
-    $("#lib-meta").textContent = `AutoRAGAgent.searchDocuments · ${(r.ms / 1000).toFixed(1)}초`;
-    $("#lib-out").innerHTML = `<div class="ex"><pre style="max-height:200px">${esc(r.answer)}</pre></div>` + r.results.map((x) => `<div class="ex"><div class="head"><b>${esc(x.title)}</b></div>${x.evidence.map((e) => `<div class="muted">${e.lineNumber ? `줄 ${e.lineNumber}–${e.lineEnd}` : ""} ${esc(e.section ?? "")}</div>`).join("")}</div>`).join("");
+    if (r.error) { $("#lib-out").innerHTML = `<div class="err" role="alert">실패: ${esc(String(r.error).slice(0, 200))}</div>`; return; }
+    const sent = await egressSince(t0);
+    const models = sent ? [...new Set(sent.map((x) => x.model))] : [];
+    $("#lib-meta").textContent = "";
+    const md = (t) => esc(t).replace(/^#+\s*(.*)$/gm, "<b>$1</b>").replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    $("#lib-out").innerHTML = `<div class="libout"><div class="kpis" style="margin-bottom:8px"><span class="kpi relay">AutoRAGAgent.searchDocuments</span><span class="kpi">${(r.ms / 1000).toFixed(1)}초</span>` +
+      (sent ? `<span class="kpi relay">중계서버 통과 ${sent.length}회 · ${fmt(sent.reduce((n, x) => n + (x.chars ?? 0), 0))}자</span><span class="kpi">${models.map(esc).join(" · ")}</span>` : "") +
+      `<span class="kpi">공개 사본 작업공간 · 모델·Jev = 제공 Qwen</span></div><pre>${md(r.answer)}</pre>` +
+      (r.results?.length ? `<div class="libres"><div class="sh">찾은 근거 ${r.results.length}건</div>` + r.results.map((x) => `<div><b>${esc(x.title)}</b> ${x.evidence.map((e) => `<span class="muted">${e.lineNumber ? `줄 ${e.lineNumber}–${e.lineEnd}` : ""}${e.section ? ` · ${esc(e.section)}` : ""}</span>`).join(" / ")}</div>`).join("") + `</div>` : "") +
+      `</div>`;
     loadEgress();
   });
 
   document.querySelectorAll("[data-rules]").forEach((b) => b.addEventListener("click", async () => {
     const all = document.querySelectorAll("[data-rules]");
     all.forEach((x) => (x.disabled = true));
-    $("#grades-meta").textContent = `규칙 ${b.dataset.rules}로 판정 중… (색인 갱신 포함, 몇 초)`;
+    $("#grades-meta").textContent = "";
+    const done = busy($("#grades-busy"), `규칙 ${b.dataset.rules}로 판정 중… (색인 갱신 · 중계서버 공개 사본 갱신 포함, 몇 초)`, "sec");
     previous = await (await fetch("/api/grades")).json().catch(() => null);
     const g = await post("/api/grades", { rules: b.dataset.rules });
-    all.forEach((x) => (x.disabled = false));
-    if (g.error || !g.files) { $("#grades-meta").innerHTML = `<span style="color:var(--s)">판정 실패: ${esc(g.error ?? "응답 없음")}</span>`; return; }
+    done(); all.forEach((x) => (x.disabled = false));
+    if (g.error || !g.files) { $("#grades-busy").innerHTML = `<div class="err" role="alert">판정 실패: ${esc(g.error ?? "응답 없음")}</div>`; return; }
     renderGrades(g);
-    if (g.justification?.error) $("#grades-meta").textContent += ` · 소급 소명 실패: ${g.justification.error}`;
+    if (g.reclassified?.length) $("#grades-busy").innerHTML = `<div class="notice" role="status"><b>규칙 ${esc(g.rulesVersion)}로 등급이 바뀐 파일 ${g.reclassified.length}개</b> · ` +
+      g.reclassified.map((c) => `${esc(stripExt(c.file))} <b>${esc(c.from)} → ${esc(c.to)}</b>`).join(", ") + ` · 중계서버 공개 사본 ${Array.isArray(g.oCopy) ? `${g.oCopy.length}건으로 다시 만듦` : "갱신"}${g.relay?.error ? " · 중계서버 색인 갱신 실패" : ""}</div>`;
+    else $("#grades-busy").innerHTML = `<div class="notice" role="status">규칙 ${esc(g.rulesVersion)}로 다시 판정 · 등급이 바뀐 파일 없음</div>`;
+    if (g.justification?.error) $("#grades-busy").innerHTML = `<div class="err" role="alert">소급 소명 실패: ${esc(g.justification.error)}</div>`;
     else if (g.justification) renderJustify(g.justification);
+    loadEgress();
   }));
   $("#eg-refresh").addEventListener("click", loadEgress);
 
-  loadGrades(); loadEgress();
+  renderLanes();
+  loadGrades().then(loadEgress);
 </script>
 </body>
 </html>

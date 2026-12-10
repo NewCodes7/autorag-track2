@@ -48,7 +48,7 @@ export async function justify(toVersion: RulesVersion, reclassified: Reclassifie
   const fileNames = tightened.map((c) => `「${c.file.replace(/\.[a-z]+$/, "")}」 ${c.from}→${c.to}`).join(", ");
   const line = affected.length
     ? `규칙 ${toVersion} 적용: 이전 규칙으로 나간 기록 ${records.length}건 중 새로 민감으로 본 문자열 ${samples.join(", ")}을 실제로 담고 나간 건 ${affected.length}건(${kinds}). ` +
-      (tightened.length ? `재지정 파일 ${fileNames}의 발췌가 나갔지만 해당 문자열이 없던 ${fileOnly}건은 소명 대상에서 뺌.` : "")
+      (tightened.length && fileOnly ? `재지정 파일 ${fileNames}의 발췌가 나갔지만 해당 문자열이 없던 ${fileOnly}건은 소명 대상에서 뺌.` : "")
     : `규칙 ${toVersion} 적용: 이전 규칙으로 나간 기록 ${records.length}건에서 새로 민감으로 본 문자열을 담고 나간 건 0건.`;
 
   const report = { t: new Date().toISOString(), toVersion, scanned: records.length, reclassified, affected, fileOnly, line };
