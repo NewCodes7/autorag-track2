@@ -10,6 +10,7 @@
     "@autorag/librarian": "2.16.4"
   },
   "scripts": {
+    "setup": "bun src/setup.ts",
     "pc": "bun src/pc.ts",
     "relay": "bun --env-file=.env.relay src/relay.ts",
     "grade": "bun src/grade.ts",
