@@ -51,6 +51,11 @@
   .kpi { display:inline-block; font-size:12.5px; padding:3px 8px; border-radius:6px; background:#f2f4f7; margin-right:4px; }
   .dry { border:2px dashed var(--s); background:#fff7f6; }
   .hidden { display:none; }
+  .busy { display:flex; align-items:center; gap:10px; margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--pc-bg); color:var(--pc); font-size:14px; }
+  .busy.relay { background:var(--relay-bg); color:var(--relay); }
+  .spin { width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .err { margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--s-bg); color:var(--s); font-size:14px; }
   details summary { cursor:pointer; font-size:13px; color:var(--muted); }
 </style>
 </head>
@@ -73,6 +78,7 @@
       <button data-q="이말순(450817-4187900) 어르신 이자소득 다시 계산해야 해?">식별자 든 질문</button>
       <button data-q="전임자가 재산정 필요하다고 남긴 신규 수급자는 누구야?">답이 명단에만</button>
     </div>
+    <div id="ask-busy"></div>
     <div class="steps" id="steps" style="margin-top:10px"></div>
   </section>
 
@@ -127,7 +133,21 @@
   const label = { O: "O 공개", S: "S 민감", C: "C 기밀", unknown: "확인 필요" };
   const badge = (g) => `<span class="g g-${g}">${label[g] ?? g}</span>`;
   const loc = (lines) => (lines ? `줄 ${lines[0]}–${lines[1]}` : "");
-  const post = async (url, body) => (await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+  const post = async (url, body) => {
+    try {
+      const res = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+      const text = await res.text();
+      try { return JSON.parse(text); } catch { return { error: `${res.status} ${text.slice(0, 160)}` }; }
+    } catch (e) { return { error: `서버에 연결할 수 없습니다 (${e.message})` }; }
+  };
+  // 오래 걸리는 요청 동안 경과 시간을 보여 준다
+  function busy(el, label, cls = "") {
+    const t0 = performance.now();
+    el.innerHTML = `<div class="busy ${cls}"><span class="spin"></span><span>${label} <b class="t">0.0초</b></span></div>`;
+    const t = el.querySelector(".t");
+    const id = setInterval(() => { t.textContent = `${((performance.now() - t0) / 1000).toFixed(1)}초`; }, 100);
+    return () => { clearInterval(id); el.innerHTML = ""; };
+  }
   let previous = null;
 
   function renderGrades(g) {
@@ -191,11 +211,14 @@
   $("#go").addEventListener("click", async () => {
     const question = $("#q").value.trim();
     if (!question) return;
-    $("#go").disabled = true; $("#ask-meta").textContent = "묻는 중…"; $("#lib-out").innerHTML = ""; $("#lib-meta").textContent = "";
+    $("#go").disabled = true; $("#go").textContent = "묻는 중…"; $("#ask-meta").textContent = "";
+    $("#lib-out").innerHTML = ""; $("#lib-meta").textContent = ""; $("#steps").innerHTML = "";
+    $("#result").classList.add("hidden"); $("#dry-panel").classList.add("hidden");
+    const done = busy($("#ask-busy"), "PC 검색 → 등급 조회 → 중계서버(출처 대조·리랭크) → Qwen 답 생성 중… 보통 10초 안팎");
     const t0 = performance.now();
     const r = await post("/api/ask", { question });
-    $("#go").disabled = false;
-    if (r.error) { $("#ask-meta").textContent = `오류: ${r.error}`; return; }
+    done(); $("#go").disabled = false; $("#go").textContent = "묻기";
+    if (r.error) { $("#ask-busy").innerHTML = `<div class="err">오류: ${esc(r.error)}</div>`; return; }
     $("#ask-meta").textContent = `규칙 ${r.rulesVersion} · 질문 등급 ${r.questionGrade} · ${r.route === "external" ? "외부(Qwen)" : "내부"} · ${Math.round(performance.now() - t0)}ms`;
     renderSteps(r.steps); renderDry(r.dryRun); renderAnswer(r); loadEgress();
     $("#dry-panel").classList.toggle("hidden", !$("#dry").checked);
@@ -204,22 +227,27 @@
   document.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { $("#q").value = b.dataset.q; }));
 
   $("#lib").addEventListener("click", async () => {
-    $("#lib").disabled = true; $("#lib-meta").textContent = "사서 루프 도는 중… (수십 초)";
+    $("#lib").disabled = true; $("#lib-meta").textContent = ""; $("#lib-out").innerHTML = "";
+    const done = busy($("#lib-out"), "AutoRAG Agent 사서 루프가 공개 사본에서 근거를 찾는 중… 보통 20초 안팎", "relay");
     const r = await post("/api/librarian", { question: $("#q").value.trim() });
-    $("#lib").disabled = false;
-    if (r.error) { $("#lib-meta").textContent = `실패: ${r.error.slice(0, 120)}`; return; }
+    done(); $("#lib").disabled = false;
+    if (r.error) { $("#lib-out").innerHTML = `<div class="err">실패: ${esc(r.error.slice(0, 200))}</div>`; return; }
     $("#lib-meta").textContent = `AutoRAGAgent.searchDocuments · ${(r.ms / 1000).toFixed(1)}초`;
     $("#lib-out").innerHTML = `<div class="ex"><pre style="max-height:200px">${esc(r.answer)}</pre></div>` + r.results.map((x) => `<div class="ex"><div class="head"><b>${esc(x.title)}</b></div>${x.evidence.map((e) => `<div class="muted">${e.lineNumber ? `줄 ${e.lineNumber}–${e.lineEnd}` : ""} ${esc(e.section ?? "")}</div>`).join("")}</div>`).join("");
     loadEgress();
   });
 
   document.querySelectorAll("[data-rules]").forEach((b) => b.addEventListener("click", async () => {
-    document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = true));
-    previous = await (await fetch("/api/grades")).json();
+    const all = document.querySelectorAll("[data-rules]");
+    all.forEach((x) => (x.disabled = true));
+    $("#grades-meta").textContent = `규칙 ${b.dataset.rules}로 판정 중… (색인 갱신 포함, 몇 초)`;
+    previous = await (await fetch("/api/grades")).json().catch(() => null);
     const g = await post("/api/grades", { rules: b.dataset.rules });
+    all.forEach((x) => (x.disabled = false));
+    if (g.error || !g.files) { $("#grades-meta").innerHTML = `<span style="color:var(--s)">판정 실패: ${esc(g.error ?? "응답 없음")}</span>`; return; }
     renderGrades(g);
-    if (g.justification && !g.justification.error) renderJustify(g.justification);
-    document.querySelectorAll("[data-rules]").forEach((x) => (x.disabled = false));
+    if (g.justification?.error) $("#grades-meta").textContent += ` · 소급 소명 실패: ${g.justification.error}`;
+    else if (g.justification) renderJustify(g.justification);
   }));
   $("#eg-refresh").addEventListener("click", loadEgress);
 
