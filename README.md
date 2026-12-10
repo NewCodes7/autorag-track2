@@ -1,8 +1,10 @@
 <p align="center"><img src="docs/brand/retriever-logo.png" alt="서류를 물어 오는 골든 리트리버 로고" width="120"></p>
 
-# 섞인 업무 폴더로 지침 묻기: 공개분만 AI로 (가칭)
+# 가져올개
 
-공무원용 RAG 반출 판정 게이트. Build with Qwen: AutoRAG Hackathon 2026 자유 아이디어 트랙.
+섞인 업무 폴더로 지침 묻기: 공개분만 AI로. 공무원용 RAG 반출 판정 게이트. Build with Qwen: AutoRAG Hackathon 2026 자유 아이디어 트랙.
+
+이름은 서류를 물어 오는 리트리버에서 왔다 ("가져올게" + 개).
 
 질문에는 개인정보가 없어도, 검색이 끌고 온 문서 조각에는 명단과 메모가 섞여 있다. 이 도구는 조각마다 출처 파일의 등급을 보고 공개(O) 조각만 기관 중계서버를 거쳐 Qwen에 보낸다. 나머지는 주무관 PC 밖으로 나가지 않는다.
 
