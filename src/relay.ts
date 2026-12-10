@@ -200,7 +200,10 @@ async function runAnswer(body: AnswerBody, emit?: Emit, signal?: AbortSignal): P
     "너는 기초연금 담당 주무관이 지침을 해석하도록 돕는다. 아래 근거 발췌만 쓴다. 근거에 없는 내용은 쓰지 않는다. " +
     "points의 각 문장마다 근거 발췌 ID(E1 같은 형식)를 cites에 넣는다. 파일 이름·쪽수는 쓰지 않는다. " +
     "올해와 작년 판이 다르면 changed_from_last_year에 무엇이 어떻게 바뀌었는지 쓰고, 같거나 근거가 없으면 빈 문자열. " +
-    "수급 자격 결정은 하지 않고 근거 조항까지 설명한다. 근거가 모자라면 needs_human_check를 true로. JSON으로만 답한다.";
+    "수급 자격 결정은 하지 않고 근거 조항까지 설명한다. 근거가 모자라면 needs_human_check를 true로. " +
+    // 훑어 읽기용 강조: 화면이 **…**를 굵게 그린다 (복사할 때는 뺀다)
+    "conclusion·points.text·changed_from_last_year에서 질문의 답과 직접 이어지는 핵심 어구를 **로 감싼다: 결론(반영한다·반영하지 않는다 같은 판단), 기준 기간·연도, 금액·비율 기준, 예외·단서 조건, 작년과 달라진 내용. " +
+    "문장마다 1~3개, 한 덩어리는 짧은 어구로(문장 전체를 감싸지 않는다). 발췌 ID와 조항 번호는 감싸지 않는다. JSON으로만 답한다.";
   step("answer", "run", `${MODELS.answer} · 발췌 ${evidence.length}건만 보냄`);
   t0 = performance.now();
   let lastKey = "";

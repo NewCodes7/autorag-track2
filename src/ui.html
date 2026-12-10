@@ -144,6 +144,7 @@
   .cite { display:inline-block; font-size:11.5px; font-weight:700; padding:0 6px; margin-left:3px; border-radius:99px; background:var(--relay-bg); color:var(--relay); border:1px solid var(--relay-line); cursor:help; vertical-align:1px; }
   .cite.bad { background:var(--s-bg); color:var(--s); border-color:#fda29b; }
   .chg { font-size:14px; color:var(--text2); margin:0 0 6px; }
+  strong.kw { font-weight:750; color:var(--text); }
   .diff { font-size:14px; border:1px solid #fedf89; background:var(--amber-bg); border-radius:8px; padding:8px 10px; margin:6px 0; }
   .diff .lb { font-weight:700; } .diff .lb .muted { font-weight:400; }
   .diff .ln { white-space:pre-wrap; margin-top:3px; padding-left:20px; text-indent:-20px; }
@@ -646,12 +647,19 @@
     };
     return { old: part(a, "del"), neu: part(b, "ins") };
   }
+  // 답의 핵심 어구 강조: Qwen이 **…**로 감싼 어구를 굵게 (이스케이프한 글에 쓴다). 짝이 안 맞는 **는 지운다 (타이핑 중)
+  const kw = (h) => h.replace(/\*\*([^*\n]+?)\*\*/g, '<strong class="kw">$1</strong>').replace(/\*\*/g, "");
+  const plain = (t) => String(t ?? "").replace(/\*\*/g, "");
   // 결론 첫 문장을 크게 (타이핑 중과 완성본이 같은 모양이 되게)
   function conclHtml(c, inl) {
     c = String(c ?? "");
-    const cut = c.search(/[.!?](\s|$)/);
-    const head = cut > 0 && cut < 60 ? c.slice(0, cut + 1) : "";
-    const rest = head ? c.slice(cut + 1).trim() : c;
+    const cut = c.search(/[.!?](\*\*)?(\s|$)/);
+    let head = cut > 0 && cut < 60 ? c.slice(0, cut + 1) : "";
+    let rest = head ? c.slice(cut + 1).trim() : c;
+    if (head) {
+      if ((head.match(/\*\*/g) ?? []).length % 2) rest = rest.replace(/^\s*\*\*\s*/, ""); // "**반영합니다.**"의 닫는 ** 정리
+      head = plain(head); // 첫 문장은 이미 크게 굵게
+    }
     return `${head ? `<span class="head">${esc(head)}</span>` : ""}${inl(rest)}`;
   }
 
@@ -681,7 +689,7 @@
     const ev = Object.fromEntries(a.evidence.map((e) => [e.eid, e]));
     const evLabel = (e) => `${e.kind} · ${e.file}${e.clause ? ` · ${e.clause}` : ""} · ${loc(e.lines)}`;
     const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`;
-    const inlineCites = (t) => esc(t).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
+    const inlineCites = (t) => kw(esc(t)).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
     m.q(".relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">보낸 글자 ${fmt(a.sentChars)}자 (지시문 포함)</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
 
     // 1) 결론
@@ -722,7 +730,7 @@
     el.innerHTML = html;
 
     // 복사용 글: 결론 + 문장 + 근거 위치 (발췌 ID는 뺌)
-    const noIds = (t) => String(t ?? "").replace(/\s*[\[(]?\bE\d+\b[\])]?/g, "").trim();
+    const noIds = (t) => plain(t).replace(/\s*[\[(]?\bE\d+\b[\])]?/g, "").trim();
     m.copyText = [noIds(a.conclusion), ...a.points.map((p) => `- ${noIds(p.text)}`),
       ...(cited.length ? ["", "근거", ...cited.map((id) => { const e = ev[id]; return `- ${e.clause ? `${e.clause} · ` : ""}${stripExt(e.file)} ${loc(e.lines)}`; })] : [])].join("\n");
   }
@@ -996,7 +1004,7 @@
     bump();
   }
   function renderTyping(m, d) {
-    const cite = (t) => esc(t).replace(/\(?\[?\b(E\d+)\b\]?\)?/g, (_, id) => `<span class="cite">${esc(id)}</span>`);
+    const cite = (t) => kw(esc(t)).replace(/\(?\[?\b(E\d+)\b\]?\)?/g, (_, id) => `<span class="cite">${esc(id)}</span>`);
     const pts = (d.points ?? []).filter((p) => p);
     const cursor = '<span class="cursor" aria-hidden="true"></span>';
     const concl = `<div class="concl">${conclHtml(d.conclusion ?? "", cite)}${pts.length ? "" : cursor}</div>`;
