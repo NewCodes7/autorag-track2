@@ -300,7 +300,19 @@
   .rb.no { border-color:#fecdca; background:#fffbfa; } .rb.no b { color:var(--s); } .rb.no span { color:var(--s); font-weight:600; }
   .rb.seat { border:1.5px dashed #98a2b3; background:#f9fafb; } .rb.seat b { color:var(--sec); }
   .rb.here { border-color:var(--pc-line); background:var(--pc-bg); } .rb.here b { color:var(--pc); }
+  .rb.seat.on { border:1.5px solid var(--pc); background:var(--pc-bg); } .rb.seat.on b { color:var(--pc); }
   @media (max-width: 720px) { .routebox { grid-template-columns:1fr; } }
+  /* 사내 로컬 AI 답 칸 (내부 경로). 미연결이면 빈 자리만 보인다 */
+  .localans { margin-top:12px; border:1.5px dashed #98a2b3; border-radius:10px; padding:12px 14px; background:#f9fafb; }
+  .localans.on { border:1.5px solid var(--pc-line); border-top:4px solid var(--pc); background:#fff; }
+  .localans .lh { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; font-size:13px; color:var(--muted); margin-bottom:6px; }
+  .localans .lh b { font-size:14.5px; color:var(--sec); }
+  .localans.on .lh b { color:var(--pc); }
+  .localans .lc { font-size:16px; line-height:1.6; font-weight:600; }
+  .localans ul { margin:8px 0 0; padding-left:20px; line-height:1.6; }
+  .localans .lempty { color:var(--muted); font-size:14px; line-height:1.55; }
+  .localans .lev { margin-top:8px; font-size:12.5px; color:var(--muted); line-height:1.6; }
+  .cite.local { background:var(--pc-bg); color:var(--pc); border-color:var(--pc-line); }
   .stopped { color:var(--muted); font-size:14.5px; }
   main { overflow-x:clip; }
   .flowbox { --w:min(1280px, calc(100vw - 80px)); width:var(--w); margin-left:calc((100% - var(--w)) / 2); display:grid; gap:12px; }
@@ -663,6 +675,26 @@
     return `${head ? `<span class="head">${esc(head)}</span>` : ""}${inl(rest)}`;
   }
 
+  // 사내 로컬 AI 답 칸. 연결 전이면 빈 자리와 붙이는 방법만 (답을 지어내 보여 주지 않는다)
+  function localAnswerHtml(lo) {
+    const head = (state) => `<div class="lh"><b>사내 로컬 AI 답</b><span>기관 업무망 안에서만 · 외부로 나가지 않음</span>${state}</div>`;
+    if (lo.status !== "ok") {
+      const why = lo.status === "error" ? `호출에 실패했습니다 (${esc(lo.error)}).`
+        : lo.status === "blocked" ? `${esc(lo.reason)}. 업무망 안 주소만 연결합니다.`
+        : "아직 연결된 로컬 모델이 없습니다.";
+      return `<div class="localans">${head("")}<div class="lempty">${why} 연결되면 이 칸에 내부 문서까지 근거로 한 답이 나옵니다. 지금은 아래 'PC 안에서만 보기'에서 원문과 위치를 확인하세요.</div></div>`;
+    }
+    const ev = Object.fromEntries((lo.evidence ?? []).map((e) => [e.eid, e]));
+    const badge = (c) => `<span class="cite local ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? `${ev[c].grade} · ${ev[c].file} · ${loc(ev[c].lines)}` : "없는 근거 ID")}">${esc(c)}</span>`;
+    const withCites = (t) => esc(t).replace(/\[?\b(L\d+)\b\]?/g, (_, id) => badge(id));
+    const pts = lo.points.map((p) => `<li>${withCites(p.text)}${p.cites.filter((c) => !p.text.includes(c)).map(badge).join("")}</li>`).join("");
+    const used = [...new Set(lo.points.flatMap((p) => p.cites))].filter((c) => ev[c]);
+    const evs = used.map((c) => `${badge(c)} ${esc(ev[c].file)} ${loc(ev[c].lines)} (${esc(ev[c].grade)})`).join("<br>");
+    const ok = lo.citation.passed === lo.citation.total;
+    return `<div class="localans on">${head(`<span class="kpi">${esc(lo.model)}</span><span class="kpi ${ok ? "ok" : "no"}">인용 검사 ${lo.citation.passed}/${lo.citation.total}</span>`)}` +
+      `<div class="lc">${withCites(lo.conclusion)}</div>${pts ? `<ul>${pts}</ul>` : ""}${evs ? `<div class="lev">${evs}</div>` : ""}</div>`;
+  }
+
   function renderAnswer(m, r) {
     renderWithheld(m, r);
     const el = m.body;
@@ -675,13 +707,22 @@
         ? ["기관 안에서 처리할 질문입니다", "질문에 주민등록번호 같은 개인 식별 정보가 있어 외부 AI(제공 Qwen)로는 보내지 않습니다."]
         : ["공개 지침에는 답이 없습니다 · 기관 안에서 처리할 질문입니다", "답이 명단·메모 같은 내부 문서에만 있는 것 같아 외부 AI(제공 Qwen)에 답을 맡기지 않았습니다. 내부 문서는 처음부터 보내지 않았습니다."];
       const nFiles = new Set((r.withheld ?? []).map((h) => h.path)).size;
-      m.copyText = `${msg[0]}\n${msg[1]}`;
+      const lo = r.local ?? { status: "unconfigured" };
+      const seatText = {
+        ok: `답함 · ${esc(lo.model)} · ${((lo.ms ?? 0) / 1000).toFixed(1)}초`,
+        error: "호출 실패 · PC 안 원문만",
+        blocked: "연결 막음 · 업무망 주소가 아님",
+        unconfigured: "이 질문을 맡을 자리 · 아직 연결된 모델 없음",
+      }[lo.status] ?? "";
+      m.q(".relay-kpi").innerHTML += `<span class="kpi ${lo.status === "ok" ? "ok" : ""}">사내 로컬 AI ${lo.status === "ok" ? "답함" : "미연결"}</span>`;
+      m.copyText = `${msg[0]}\n${msg[1]}` + (lo.status === "ok" ? `\n\n[사내 로컬 AI] ${lo.conclusion}` : "");
       el.innerHTML = `<div class="friendly"><span class="head">${msg[0]}</span>${msg[1]}</div>` +
         `<div class="routebox" aria-label="이 질문이 가는 곳">
           <div class="rb no"><b>외부 AI · 제공 Qwen</b><span>${idQ ? "보내지 않음" : "답 생성 안 함 · 내부 문서는 보내지 않음"}</span></div>
-          <div class="rb seat"><b>기관 내부 AI · 업무망</b><span>이 질문을 맡을 자리 · 오늘 시연에는 연결하지 않음</span></div>
+          <div class="rb seat ${lo.status === "ok" ? "on" : ""}"><b>사내 로컬 AI · 업무망</b><span>${seatText}</span></div>
           <div class="rb here"><b>PC 안 원문</b><span>관련 문서 ${nFiles}개 · 아래 'PC 안에서만 보기'</span></div>
         </div>` +
+        localAnswerHtml(lo) +
         (idQ ? "" : `<p class="muted internal-note">${esc(r.reason ?? a?.reason ?? "")}</p>`) +
         (a?.rejected?.length ? `<div class="muted" style="margin-top:8px">출처 대조 탈락: ${a.rejected.map((x) => `${esc(x.file)} (${esc(x.reason)})`).join(", ")}</div>` : "");
       return;
