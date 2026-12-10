@@ -144,6 +144,25 @@
   .cite { display:inline-block; font-size:11.5px; font-weight:700; padding:0 6px; margin-left:3px; border-radius:99px; background:var(--relay-bg); color:var(--relay); border:1px solid var(--relay-line); cursor:help; vertical-align:1px; }
   .cite.bad { background:var(--s-bg); color:var(--s); border-color:#fda29b; }
   .chg { font-size:14px; color:var(--text2); margin:0 0 6px; }
+  /* 원문 패널 (근거를 누르면 오른쪽에서) */
+  [data-src] { cursor:pointer; }
+  .bchip[data-src]:hover, .src[data-src]:hover { border-color:var(--pc); background:var(--pc-bg); }
+  .cite[data-src]:hover { outline:2px solid var(--pc-line); }
+  .it[data-src]:hover { background:#f5f8ff; }
+  .open-src { font-size:12px; color:var(--pc); font-weight:600; margin-left:8px; }
+  .srcview { position:fixed; top:0; right:0; bottom:0; width:min(640px, 48vw); background:#fff; border-left:1px solid var(--line); box-shadow:-10px 0 28px rgba(16,24,40,.14); z-index:40; display:flex; flex-direction:column; transform:translateX(104%); transition:transform .18s ease; }
+  .srcview.open { transform:none; }
+  .sv-head { padding:14px 16px 10px; border-bottom:1px solid var(--line); display:grid; gap:8px; }
+  .sv-top { display:flex; gap:8px; align-items:center; }
+  .sv-top b { font-size:15px; flex:1; overflow-wrap:anywhere; }
+  .sv-meta { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; }
+  .sv-body { overflow:auto; padding:8px 0 48px; font-size:13.5px; line-height:1.6; }
+  .svl { display:grid; grid-template-columns:48px 1fr; padding:1px 16px 1px 0; }
+  .svl .no { color:#98a2b3; text-align:right; padding-right:12px; font-variant-numeric:tabular-nums; user-select:none; }
+  .svl .tx { white-space:pre-wrap; overflow-wrap:anywhere; }
+  .svl.h .tx { font-weight:700; }
+  .svl.hit { background:#fffaeb; box-shadow:inset 3px 0 0 var(--amber); }
+  .svl.hit .no { color:var(--amber); font-weight:700; }
   strong.kw { font-weight:750; color:var(--text); }
   .diff { font-size:14px; border:1px solid #fedf89; background:var(--amber-bg); border-radius:8px; padding:8px 10px; margin:6px 0; }
   .diff .lb { font-weight:700; } .diff .lb .muted { font-weight:400; }
@@ -413,6 +432,13 @@
   <div class="composer-note">PC 안에서 검색 · 공개(O) 발췌만 중계서버를 거쳐 Qwen으로 · 합성 데이터로 시연 · Enter 보내기, Shift+Enter 줄바꿈</div>
 </div>
 
+<aside id="srcview" class="srcview" aria-hidden="true" aria-label="원문 확인">
+  <div class="sv-head">
+    <div class="sv-top"><span class="tag pc">PC 안</span><b id="sv-title">원문</b><button type="button" id="sv-close" aria-label="닫기">닫기</button></div>
+    <div class="sv-meta" id="sv-meta"></div>
+  </div>
+  <div class="sv-body" id="sv-body"></div>
+</aside>
 <script type="module">
   // 파일을 직접 열면(file://) /api 요청이 갈 곳이 없다. 서버 주소로 옮긴다
   const SERVER = "http://127.0.0.1:3000/";
@@ -430,6 +456,8 @@
     return m;
   };
   const $ = (s) => document.querySelector(s);
+  // 근거 → 원문 패널: 파일(업무 폴더 상대 경로나 파일 이름)과 줄 범위
+  const srcAttr = (file, lines) => `data-src="${String(file ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c])}"${lines ? ` data-ln="${lines[0]}-${lines[1] ?? lines[0]}"` : ""}`;
   const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const label = { O: "O 공개", S: "S 민감", C: "C 기밀", unknown: "확인 필요" };
   const badge = (g) => `<span class="g g-${esc(g)}">${esc(label[g] ?? g)}</span>`;
@@ -638,7 +666,7 @@
       return `<div class="fg ${esc(g.grade)}">
         <div class="h">${g.grade === "O" ? '<span class="tag hold">보내지 않음</span>' : '<span class="tag block">막힘</span>'} ${badge(g.grade)} <span class="p">${esc(g.path)}</span></div>
         ${why ? `<div class="why">${why}</div>` : ""}
-        ${g.items.slice(0, 3).map((h) => `<div class="it"><span class="loc">${loc(h.lines)}${h.section ? ` · ${esc(h.section)}` : ""}</span><div class="tx">${mark(snippet(h.text, 260))}</div></div>`).join("")}
+        ${g.items.slice(0, 3).map((h) => `<div class="it" ${srcAttr(h.path, h.lines)} title="원문에서 보기"><span class="loc">${loc(h.lines)}${h.section ? ` · ${esc(h.section)}` : ""}<span class="open-src">원문 보기 ›</span></span><div class="tx">${mark(snippet(h.text, 260))}</div></div>`).join("")}
         ${g.items.length > 3 ? `<div class="muted" style="margin-top:4px">외 ${g.items.length - 3}건</div>` : ""}
       </div>`;
     }).join("") : '<div class="muted">막힌 발췌 없음</div>';
@@ -729,7 +757,7 @@
     }
     const ev = Object.fromEntries(a.evidence.map((e) => [e.eid, e]));
     const evLabel = (e) => `${e.kind} · ${e.file}${e.clause ? ` · ${e.clause}` : ""} · ${loc(e.lines)}`;
-    const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" title="${esc(ev[c] ? evLabel(ev[c]) : "보내지 않은 ID")}">${esc(c)}</span>`;
+    const citeBadge = (c) => `<span class="cite ${ev[c] ? "" : "bad"}" ${ev[c] ? srcAttr(ev[c].file, ev[c].lines) : ""} title="${esc(ev[c] ? `${evLabel(ev[c])} · 눌러서 원문 보기` : "보내지 않은 ID")}">${esc(c)}</span>`;
     const inlineCites = (t) => kw(esc(t)).replace(/\(?\b(E\d+)\b\)?/g, (_, id) => citeBadge(id));
     m.q(".relay-kpi").innerHTML = `<span class="kpi relay">${esc(a.model)}</span><span class="kpi relay">보낸 글자 ${fmt(a.sentChars)}자 (지시문 포함)</span><span class="kpi">리랭크 ${a.rerank.ok ? "qwen3-rerank" : "실패 → BM25 순서"}</span><span class="kpi ${a.rejected.length ? "no" : ""}">출처 대조 탈락 ${a.rejected.length}</span><span class="kpi ${a.citation.passed === a.citation.total ? "ok" : "no"}">인용 검사 ${a.citation.passed}/${a.citation.total}</span>`;
 
@@ -741,7 +769,7 @@
     const order = { "조항": 0, "발췌": 1, "작년 판": 2 };
     cited.sort((x, y) => (order[ev[x].kind] - order[ev[y].kind]) || (+x.slice(1) - +y.slice(1)));
     if (cited.length) html += `<div class="sh">근거</div><div class="basis">` +
-      cited.map((id) => { const e = ev[id]; return `<div class="bchip">${citeBadge(id)} <span class="k">${esc(e.kind)}</span>${e.clause ? `<span class="cl">${esc(e.clause)}</span> · ` : ""}${esc(stripExt(e.file))} · ${loc(e.lines)}</div>`; }).join("") + `</div>`;
+      cited.map((id) => { const e = ev[id]; return `<div class="bchip" ${srcAttr(e.file, e.lines)} title="눌러서 원문 보기">${citeBadge(id)} <span class="k">${esc(e.kind)}</span>${e.clause ? `<span class="cl">${esc(e.clause)}</span> · ` : ""}${esc(stripExt(e.file))} · ${loc(e.lines)}</div>`; }).join("") + `</div>`;
 
     // 3) 작년 대비 변경
     const diffs = a.diffs.filter((d) => d.oldText !== null || d.changed).slice(0, 3);
@@ -1038,7 +1066,7 @@
     if (!evs.length) return;
     const box = m.q(".srcs");
     box.innerHTML = `<div class="sh">근거 ${evs.length}건 <span class="note">공개 사본에서 출처 대조 통과 · 이 발췌만 답 생성에 보냄</span></div><div class="src-row">` +
-      evs.map((e, i) => `<span class="src${i >= 6 ? " hidden" : ""}" title="${esc(String(e.text ?? "").slice(0, 300))}"><b>${esc(e.eid)}</b>${esc(e.kind)}${e.clause ? ` · ${esc(e.clause)}` : ""} · ${esc(stripExt(e.file))}${e.lines ? ` · ${loc(e.lines)}` : ""}</span>`).join("") +
+      evs.map((e, i) => `<span class="src${i >= 6 ? " hidden" : ""}" ${srcAttr(e.file, e.lines)} title="눌러서 원문 보기 · ${esc(String(e.text ?? "").slice(0, 300))}"><b>${esc(e.eid)}</b>${esc(e.kind)}${e.clause ? ` · ${esc(e.clause)}` : ""} · ${esc(stripExt(e.file))}${e.lines ? ` · ${loc(e.lines)}` : ""}</span>`).join("") +
       (evs.length > 6 ? `<button type="button" class="src more-src">+${evs.length - 6}건</button>` : "") + `</div>`;
     box.querySelector(".more-src")?.addEventListener("click", (e) => { box.querySelectorAll(".src.hidden").forEach((x) => x.classList.remove("hidden")); e.currentTarget.remove(); });
     box.classList.remove("hidden");
@@ -1275,6 +1303,35 @@
     loadEgress();
   }));
   $("#eg-refresh").addEventListener("click", loadEgress);
+
+  // ---------- 원문 패널 ----------
+  async function openSource(file, ln) {
+    const [a, b] = String(ln ?? "").split("-").map(Number);
+    const box = $("#srcview");
+    box.classList.add("open"); box.setAttribute("aria-hidden", "false");
+    $("#sv-title").textContent = stripExt(String(file).split("/").pop());
+    $("#sv-meta").innerHTML = '<span class="muted">불러오는 중…</span>';
+    $("#sv-body").innerHTML = "";
+    let r;
+    try { r = await (await fetch(`/api/source?file=${encodeURIComponent(file)}`)).json(); } catch (e) { r = { error: errText(e) }; }
+    if (r.error) { $("#sv-meta").innerHTML = `<span class="err">${esc(r.error)}</span>`; return; }
+    $("#sv-title").textContent = r.path;
+    $("#sv-meta").innerHTML = `${badge(r.grade)}${a ? ` <b>인용한 줄 ${a}${b && b !== a ? `–${b}` : ""}</b>` : ""} <span class="muted">PC 안 파싱 사본 · 밖으로 나가지 않음</span>`;
+    $("#sv-body").innerHTML = r.lines.map((t, i) => {
+      const n = i + 1, hit = a && n >= a && n <= (b || a), h = /^#{1,6}\s/.test(t);
+      return `<div class="svl${hit ? " hit" : ""}${h ? " h" : ""}" id="sv-l${n}"><span class="no">${n}</span><span class="tx">${h ? esc(t.replace(/^#+\s*/, "")) : mark(t) || "&nbsp;"}</span></div>`;
+    }).join("");
+    if (a) document.getElementById(`sv-l${a}`)?.scrollIntoView({ block: "center" });
+  }
+  function closeSource() { $("#srcview").classList.remove("open"); $("#srcview").setAttribute("aria-hidden", "true"); }
+  document.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-src]");
+    if (!t) return;
+    e.preventDefault();
+    openSource(t.dataset.src, t.dataset.ln);
+  });
+  $("#sv-close").addEventListener("click", closeSource);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSource(); });
 
   function showView(v) {
     const officer = v === "officer";

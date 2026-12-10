@@ -2,7 +2,7 @@
 import { basename } from "node:path";
 import ui from "./ui.html";
 import { loadGrades, runGrading } from "./grade";
-import { PC_PORT, RELAY_URL } from "./paths";
+import { PC_PORT, RELAY_URL, pcMirrorPath } from "./paths";
 import { ask, librarian, refreshRelay } from "./route";
 import { readSse, sseResponse } from "./sse";
 import type { RulesVersion } from "./rules";
@@ -85,6 +85,17 @@ Bun.serve({
       },
     },
     // 반출 기록은 중계서버에 있다 (보안 담당관 화면 자리). 당일은 같은 화면 아래에 띄운다
+    // 근거 확인: 업무 폴더 파일의 파싱 사본(Markdown)을 줄 단위로. 등급표에 있는 파일만 (그 밖의 경로는 거절).
+    // PC 안에서만 읽는다 (중계서버를 거치지 않음). 줄 번호는 검색 결과·인용의 줄 번호와 같다
+    "/api/source": async (req) => {
+      const want = new URL(req.url).searchParams.get("file") ?? "";
+      const g = await loadGrades();
+      const f = g?.files.find((x) => x.path === want) ?? g?.files.find((x) => basename(x.path) === basename(want));
+      if (!f) return json({ error: "업무 폴더 등급표에 없는 파일입니다" }, 404);
+      const mirror = Bun.file(pcMirrorPath(f.source));
+      if (!(await mirror.exists())) return json({ error: "파싱 사본이 아직 없습니다" }, 404);
+      return json({ path: f.path, grade: f.grade, reasons: f.reasons, lines: (await mirror.text()).split("\n") });
+    },
     "/api/egress": async () => {
       try { return json(await (await fetch(`${RELAY_URL}/egress`)).json()); } catch (e) { return fail(e); }
     },
